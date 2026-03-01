@@ -1,6 +1,6 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { ApiError } from '../../../types/error';
+import { ApiError } from '../../../models/api-error';
 
 @Component({
   selector: 'app-server-error',
@@ -13,13 +13,12 @@ export class ServerError {
   private router = inject(Router);
   protected showDetails = false;
 
-  constructor() { 
+  constructor() {
     const navigation = this.router.getCurrentNavigation();
-    this.error = navigation?.extras?.state?.['error']
+    this.error = navigation?.extras?.state?.['error'];
   }
 
-  detailsToggle(){
+  detailsToggle(): void {
     this.showDetails = !this.showDetails;
   }
-
 }

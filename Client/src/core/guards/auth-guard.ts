@@ -1,15 +1,18 @@
-import { CanActivateFn } from '@angular/router';
+import { CanActivateFn, Router } from '@angular/router';
 import { inject } from '@angular/core';
-import { ToastService } from '../services/toast-service';
-import { AccoutService } from '../services/accout-service';
+import { AccountService } from '../services/account.service';
+import { ToastService } from '../services/toast.service';
 
 export const authGuard: CanActivateFn = () => {
-  const accoutService = inject(AccoutService);
+  const accountService = inject(AccountService);
   const toast = inject(ToastService);
+  const router = inject(Router);
 
-  if (accoutService.currentUser()) return true;
-  else  {
+  if (accountService.currentUser()) {
+    return true;
+  } else {
     toast.error('You must be logged in to access this page.');
+    router.navigateByUrl('/login');
     return false;
   }
 };

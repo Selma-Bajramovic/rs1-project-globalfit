@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from '../core/guards/auth-guard';
 import { adminGuard } from '../core/guards/admin-guard';
+import { guestGuard } from '../core/guards/guest-guard';
 import { NotFound } from '../shared/errors/not-found/not-found';
 import { ServerError } from '../shared/errors/server-error/server-error';
 
@@ -8,7 +9,24 @@ export const routes: Routes = [
   {
     path: '',
     loadComponent: () =>
-      import('../features/home/home').then(m => m.Home),
+      import('../features/home/home').then((m) => m.Home),
+  },
+  {
+    path: 'membership',
+    loadComponent: () =>
+      import('../features/membership/membership').then((m) => m.MembershipComponent),
+  },
+  {
+    path: 'register',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('../features/account/register/register').then((m) => m.Register),
+  },
+  {
+    path: 'login',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('../features/account/login/login').then((m) => m.Login),
   },
   {
     path: '',
@@ -16,35 +34,20 @@ export const routes: Routes = [
     canActivate: [authGuard],
     children: [
       {
-        path: 'membership',
+        path: 'dashboard',
         loadComponent: () =>
-          import('../features/membership/membership').then(m => m.MembershipComponent),
+          import('../features/dashboard/dashboard').then((m) => m.Dashboard),
       },
       {
-        path: 'program',
+        path: 'training',
         loadComponent: () =>
-          import('../features/program/program').then(m => m.Program),
-      },
-      {
-        path: 'shop',
-        loadComponent: () =>
-          import('../features/shop/shop').then(m => m.Shop),
-      },
-      {
-        path: 'news',
-        loadComponent: () =>
-          import('../features/messages/messages').then(m => m.Messages),
-      },
-      {
-        path: 'reviews',
-        loadComponent: () =>
-          import('../features/reviews/reviews').then(m => m.Reviews),
+          import('../features/training/training').then((m) => m.Training),
       },
       {
         path: 'my-reservations',
         loadComponent: () =>
           import('../features/reservations/my-reservations/my-reservations').then(
-            m => m.MyReservations
+            (m) => m.MyReservations
           ),
       },
     ],
@@ -53,12 +56,7 @@ export const routes: Routes = [
     path: 'admin',
     canActivate: [adminGuard],
     loadComponent: () =>
-      import('../features/admin/admin').then(m => m.Admin),
-  },
-  {
-    path: 'errors',
-    loadComponent: () =>
-      import('../features/test-errors/test-errors').then(m => m.TestErrors),
+      import('../features/admin/admin').then((m) => m.Admin),
   },
   { path: 'server-error', component: ServerError },
   { path: '**', component: NotFound },

@@ -1,33 +1,45 @@
+using API.DTOs;
 using API.Entities;
-using Microsoft.AspNetCore.Mvc;
+using API.Helpers;
+using API.Interfaces.Repositories;
 using Microsoft.AspNetCore.Authorization;
-using API.Interfaces;
+using Microsoft.AspNetCore.Mvc;
 
-namespace API.Controllers
+namespace API.Controllers;
+
+[Authorize]
+public class MembersController(IMemberRepository memberRepository) : BaseApiController
 {
-    [Authorize]
-    public class MembersController(IMemberRepository memberRepository) : BaseApiController
+    [HttpGet]
+    public async Task<ActionResult<PagedList<MemberDto>>> GetMembers([FromQuery] MemberQuery query)
     {
-        // GET /api/members?Name=edo&Email=@gmail.com&Page=1&PageSize=10
-        [HttpGet]
-        public async Task<ActionResult<IReadOnlyList<Member>>> GetMembers()
-        {
-            return Ok(await memberRepository.GetMembersAsync());
-        }
+        var members = await memberRepository.GetMembersAsync(query);
 
-        // GET /api/members/{id}
-        [HttpGet("{id}")]
-        public async Task<ActionResult<Member>> GetMember(string id)
-        {
-            var member = await memberRepository.GetMemberByIdAsync(id);
-            if (member == null) return NotFound();
-            return member;
-        }
+        Response.Headers.Append("X-Pagination",
+            System.Text.Json.JsonSerializer.Serialize(new
+            {
+                members.CurrentPage,
+                members.TotalPages,
+                members.PageSize,
+                members.TotalCount
+            }));
 
-        [HttpGet("{id}/photos")]
-        public async Task<ActionResult<IReadOnlyList<Photo>>> GetMemberPhotos(string id)
-        {
-            return Ok(await memberRepository.GetPhotosForMemberAsync(id));
-        }
+        return Ok(members);
+    }
+
+    [HttpGet("{id}")]
+    public async Task<ActionResult<MemberDto>> GetMember(string id)
+    {
+        var member = await memberRepository.GetMemberByIdAsync(id);
+
+        if (member == null) return NotFound();
+
+        return member;
+    }
+
+    [HttpGet("{id}/photos")]
+    public async Task<ActionResult<IReadOnlyList<Photo>>> GetMemberPhotos(string id)
+    {
+        return Ok(await memberRepository.GetPhotosForMemberAsync(id));
     }
 }

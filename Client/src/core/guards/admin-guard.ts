@@ -1,17 +1,18 @@
 import { CanActivateFn } from '@angular/router';
-import { AccoutService } from '../services/accout-service';
 import { inject } from '@angular/core';
-import { ToastService } from '../services/toast-service';
+import { AccountService } from '../services/account.service';
+import { ToastService } from '../services/toast.service';
 
-export const adminGuard: CanActivateFn = (route, state) => {
-  const accountService = inject(AccoutService);
+export const adminGuard: CanActivateFn = () => {
+  const accountService = inject(AccountService);
   const toast = inject(ToastService);
 
-  if (accountService.currentUser()?.roles.includes('Admin') 
-    || accountService.currentUser()?.roles.includes('Moderator')) {
-      return true;
-    } else {
-      toast.error('You do not have permission to access this area.');
-      return false;
-    }
+  const roles = accountService.currentUser()?.roles || [];
+  
+  if (roles.includes('Admin') || roles.includes('Moderator')) {
+    return true;
+  } else {
+    toast.error('You do not have permission to access this area.');
+    return false;
+  }
 };

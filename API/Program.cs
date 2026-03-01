@@ -6,9 +6,11 @@ using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using Microsoft.OpenApi.Models;
 using API.Middleware;
-using API.Interfaces;
 using API.Entities;
 using Microsoft.AspNetCore.Identity;
+using API.Data.Repositories;
+using API.Interfaces.Services;
+using API.Interfaces.Repositories;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -16,7 +18,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddDbContext<AppDbContext>(opt =>
 {
-    opt.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection"));
+    opt.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
 });
 
 
@@ -57,8 +59,13 @@ builder.Services.AddSwaggerGen(opt =>
 builder.Services.AddCors();
 
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
-builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IMemberRepository, MemberRepository>();
+builder.Services.AddScoped<IReservationRepository, ReservationRepository>();
+
+builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<IAccountService, AccountService>();
+builder.Services.AddScoped<IAdminService, AdminService>();
+builder.Services.AddScoped<IReservationService, ReservationService>();
 
 builder.Services.AddIdentityCore<AppUser>(opt =>
 {

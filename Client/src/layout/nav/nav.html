@@ -1,88 +1,107 @@
-<header class="p-3 w-full fixed top-0 z-50 bg-linear-to-r from-primary to-black">
-    <div class="flex align-middle items-center px-10 mx-auto gap-6">
-        <div class="text-white">
-            <a routerLink="/" routerLinkActive="text-accent" [routerLinkActiveOptions]="{exact:true}"
-                class="flex items-center gap-3 max-h-16 border-r-white border-r-2 pr-6">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-7">
-                    <path fill-rule="evenodd"
-                        d="M8.25 6.75a3.75 3.75 0 1 1 7.5 0 3.75 3.75 0 0 1-7.5 0ZM15.75 9.75a3 3 0 1 1 6 0 3 3 0 0 1-6 0ZM2.25 9.75a3 3 0 1 1 6 0 3 3 0 0 1-6 0ZM6.31 15.117A6.745 6.745 0 0 1 12 12a6.745 6.745 0 0 1 6.709 7.498.75.75 0 0 1-.372.568A12.696 12.696 0 0 1 12 21.75c-2.305 0-4.47-.612-6.337-1.684a.75.75 0 0 1-.372-.568 6.787 6.787 0 0 1 1.019-4.38Z"
-                        clip-rule="evenodd" />
-                    <path
-                        d="M5.082 14.254a8.287 8.287 0 0 0-1.308 5.135 9.687 9.687 0 0 1-1.764-.44l-.115-.04a.563.563 0 0 1-.373-.487l-.01-.121a3.75 3.75 0 0 1 3.57-4.047ZM20.226 19.389a8.287 8.287 0 0 0-1.308-5.135 3.75 3.75 0 0 1 3.57 4.047l-.01.121a.563.563 0 0 1-.373.486l-.115.04c-.567.2-1.156.349-1.764.441Z" />
-                </svg>
-
-                <h3 class="text-2xl font-semibold uppercase">GlobalFit</h3>
-            </a>
-        </div>
-
-        <nav class="flex gap-3 my-2 uppercase text-lg text-white">
-            @if(accountService.currentUser()){
-            <!-- Linkovi za navigaciju kada je korisnik ulogovan, ako zelis nesto prikazati dok neko nije ulogovan samo izbaci iz if, OSTAVI U NAVU -->
-            <a routerLink="/membership" routerLinkActive="text-accent">Membership</a>
-            <!-- OBAVEZNO u app.routes.ts izbaci iz guarda (children) da bi imao pristup tome kad nisi ulogovan-->
-            <a routerLink="/program" routerLinkActive="text-accent">Program</a>
-            <a routerLink="/shop" routerLinkActive="text-accent">Shop</a>
-            <a routerLink="/news" routerLinkActive="text-accent">News</a>
-            <a routerLink="/reviews" routerLinkActive="text-accent">Reviews</a>
-            <a *appHasRole="['Admin','Moderator']" routerLink="/admin" routerLinkActive="text-accent">Admin</a>
-            }
-            <a routerLink="/errors" routerLinkActive="text-accent">Errors</a>
-        </nav>
-        <div class="flex align-middle ml-auto gap-3">
-
-            <div class="dropdown mr-5 dropdown-end">
-                <button tabindex="1" class="flex flex-col justify-center align-middle 
-                text-white cursor-pointer uppercase text-xs">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                        stroke="currentColor" class="size-6 flex self-center">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M9.53 16.122a3 3 0 0 0-5.78 1.128 2.25 2.25 0 0 1-2.4 2.245 4.5 4.5 0 0 0 8.4-2.245c0-.399-.078-.78-.22-1.128Zm0 0a15.998 15.998 0 0 0 3.388-1.62m-5.043-.025a15.994 15.994 0 0 1 1.622-3.395m3.42 3.42a15.995 15.995 0 0 0 4.764-4.648l3.876-5.814a1.151 1.151 0 0 0-1.597-1.597L14.146 6.32a15.996 15.996 0 0 0-4.649 4.763m3.42 3.42a6.776 6.776 0 0 0-3.42-3.42" />
-                    </svg>
-                    <span>{{selectedTheme()}}</span>
-                </button>
-                <ul tabindex="1" class="dropdown-content z-50 menu bg-base-100 rounded-box w-52 p-2 shadow-sm">
-                    @for (theme of themes; track $index) {
-                    <li (click)="handleSelectTheme(theme)">
-                        <a>{{theme}}</a>
-                    </li>
-                    }
-                </ul>
-            </div>
-
-            @if(accountService.currentUser()){
-            <button class="relative btn btn-ghost btn-circle text-white" title="My reservations"
-                (click)="goToMyReservations()">
-
-                @if(hasReservations()){
-                <span class="absolute right-2 top-2 h-2 w-2 rounded-full bg-accent"></span>
-                }
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                    stroke="currentColor" class="size-8">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-6h.008v.008H12v-.008ZM12 15h.008v.008H12V15Zm0 2.25h.008v.008H12v-.008ZM9.75 15h.008v.008H9.75V15Zm0 2.25h.008v.008H9.75v-.008ZM7.5 15h.008v.008H7.5V15Zm0 2.25h.008v.008H7.5v-.008Zm6.75-4.5h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V15Zm0 2.25h.008v.008h-.008v-.008Zm2.25-4.5h.008v.008H16.5v-.008Zm0 2.25h.008v.008H16.5V15Z" />
-                </svg>
-            </button>
-            }
-
-            @if(accountService.currentUser(); as user){
-            <div class="dropdown dropdown-end">
-                <div tabindex="0" role="button" class="flex items-center text-white text-xl gap-3 cursor-pointer">
-                    <img [src]="user?.imageUrl || '/user.png'" alt="user avatar" class="w-10 h-10 rounded-full">
-                    <span>{{user.displayName}}</span>
-                </div>
-                <ul tabindex="-1" class="dropdown-content menu bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm">
-                    <li><a>Edit profile</a></li>
-                    <li><a (click)="logout()">Logout</a></li>
-                </ul>
-            </div>
-            } @else {
-            <form #loginForm="ngForm" (ngSubmit)="login()" class="flex items-center gap-3">
-                <input [(ngModel)]="creds.email" name="email" type="text" class="input" placeholder="Email">
-                <input [(ngModel)]="creds.password" name="password" type="password" class="input"
-                    placeholder="Password">
-                <button type="submit" class="btn">Login</button>
-            </form>
-            }
-        </div>
+<header class="fixed top-0 z-50 w-full bg-linear-to-r from-primary to-black p-3">
+  <div class="mx-auto flex items-center gap-6 px-10">
+    <div class="text-white">
+      <a
+        routerLink="/dashboard"
+        routerLinkActive="text-accent"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="flex max-h-16 items-center gap-3 border-r-2 border-r-white pr-6"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-7">
+          <path
+            fill-rule="evenodd"
+            d="M8.25 6.75a3.75 3.75 0 1 1 7.5 0 3.75 3.75 0 0 1-7.5 0ZM15.75 9.75a3 3 0 1 1 6 0 3 3 0 0 1-6 0ZM2.25 9.75a3 3 0 1 1 6 0 3 3 0 0 1-6 0ZM6.31 15.117A6.745 6.745 0 0 1 12 12a6.745 6.745 0 0 1 6.709 7.498.75.75 0 0 1-.372.568A12.696 12.696 0 0 1 12 21.75c-2.305 0-4.47-.612-6.337-1.684a.75.75 0 0 1-.372-.568 6.787 6.787 0 0 1 1.019-4.38Z"
+            clip-rule="evenodd"
+          />
+          <path
+            d="M5.082 14.254a8.287 8.287 0 0 0-1.308 5.135 9.687 9.687 0 0 1-1.764-.44l-.115-.04a.563.563 0 0 1-.373-.487l-.01-.121a3.75 3.75 0 0 1 3.57-4.047ZM20.226 19.389a8.287 8.287 0 0 0-1.308-5.135 3.75 3.75 0 0 1 3.57 4.047l-.01.121a.563.563 0 0 1-.373.486l-.115.04c-.567.2-1.156.349-1.764.441Z"
+          />
+        </svg>
+        <h3 class="text-2xl font-semibold uppercase">GlobalFit</h3>
+      </a>
     </div>
+
+    @if (accountService.currentUser()) {
+      <nav class="my-2 flex gap-3 text-lg uppercase text-white">
+        <a *appHasRole="['Admin', 'Moderator']" routerLink="/admin" routerLinkActive="text-accent">Admin Panel</a>
+      </nav>
+    }
+
+    <!-- Right Side Controls -->
+    <div class="ml-auto flex items-center gap-3">
+      <!-- Theme Switcher -->
+      <div class="dropdown dropdown-end mr-5">
+        <button
+          tabindex="0"
+          class="flex cursor-pointer flex-col justify-center text-xs uppercase text-white"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="1.5"
+            stroke="currentColor"
+            class="size-6 flex self-center"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M9.53 16.122a3 3 0 0 0-5.78 1.128 2.25 2.25 0 0 1-2.4 2.245 4.5 4.5 0 0 0 8.4-2.245c0-.399-.078-.78-.22-1.128Zm0 0a15.998 15.998 0 0 0 3.388-1.62m-5.043-.025a15.994 15.994 0 0 1 1.622-3.395m3.42 3.42a15.995 15.995 0 0 0 4.764-4.648l3.876-5.814a1.151 1.151 0 0 0-1.597-1.597L14.146 6.32a15.996 15.996 0 0 0-4.649 4.763m3.42 3.42a6.776 6.776 0 0 0-3.42-3.42"
+            />
+          </svg>
+          <span>{{ selectedTheme() }}</span>
+        </button>
+        <ul tabindex="0" class="dropdown-content menu z-50 w-52 rounded-box bg-base-100 p-2 shadow-sm">
+          @for (theme of themes; track $index) {
+            <li (click)="handleSelectTheme(theme)">
+              <a>{{ theme }}</a>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <!-- Reservations Bell Icon -->
+      @if (accountService.currentUser()) {
+        <button
+          class="btn btn-circle btn-ghost relative text-white"
+          title="My reservations"
+          (click)="goToMyReservations()"
+        >
+          @if (hasReservations()) {
+            <span class="absolute right-2 top-2 h-2 w-2 rounded-full bg-accent"></span>
+          }
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="1.5"
+            stroke="currentColor"
+            class="size-8"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-6h.008v.008H12v-.008ZM12 15h.008v.008H12V15Zm0 2.25h.008v.008H12v-.008ZM9.75 15h.008v.008H9.75V15Zm0 2.25h.008v.008H9.75v-.008ZM7.5 15h.008v.008H7.5V15Zm0 2.25h.008v.008H7.5v-.008Zm6.75-4.5h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V15Zm0 2.25h.008v.008h-.008v-.008Zm2.25-4.5h.008v.008H16.5v-.008Zm0 2.25h.008v.008H16.5V15Z"
+            />
+          </svg>
+        </button>
+      }
+
+      <!-- User Dropdown or Login Button -->
+      @if (accountService.currentUser(); as user) {
+        <div class="dropdown dropdown-end">
+          <div tabindex="0" role="button" class="flex cursor-pointer items-center gap-3 text-xl text-white">
+            <img [src]="user?.imageUrl || '/user.png'" alt="user avatar" class="h-10 w-10 rounded-full" />
+            <span>{{ user.displayName }}</span>
+          </div>
+          <ul tabindex="0" class="dropdown-content menu z-1 w-52 rounded-box bg-base-100 p-2 shadow-sm">
+            <li><a>Edit profile</a></li>
+            <li><a (click)="logout()">Log out</a></li>
+          </ul>
+        </div>
+      } @else {
+        <button routerLink="/login" class="btn btn-accent">Login</button>
+      }
+    </div>
+  </div>
 </header>

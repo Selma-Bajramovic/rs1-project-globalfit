@@ -1,9 +1,9 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { AccoutService } from '../services/accout-service';
+import { AccountService } from '../services/account.service';
 
 export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
-  const accountService = inject(AccoutService);
+  const accountService = inject(AccountService);
   const user = accountService.currentUser();
 
   if (user?.token) {

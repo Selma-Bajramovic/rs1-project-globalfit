@@ -13,10 +13,10 @@
 
         @if (currentStep() === 1) {
         <form [formGroup]="credentialsForm" class="flex flex-col gap-4 w-full steps">
-            <app-text-input class="mt-2" label="Email" formControlName="email" />
-            <app-text-input label="Display name" formControlName="displayName" />
-            <app-text-input label="Password" formControlName="password" type="password" [showStrength]="true" />
-            <app-text-input label="Confirm Password" formControlName="confirmPassword" type="password" />
+            <app-text-input class="mt-2" [label]="'Email'" formControlName="email" />
+            <app-text-input [label]="'Display name'" formControlName="displayName" />
+            <app-text-input [label]="'Password'" formControlName="password" [type]="'password'" [showStrength]="true" />
+            <app-text-input [label]="'Confirm Password'" formControlName="confirmPassword" [type]="'password'" />
 
             <div class="flex items-center justify-end gap-3">
                 <button (click)="cancel()" type="button" class="btn">Cancel</button>
@@ -42,9 +42,9 @@
                     <input type="radio" formControlName="gender" value="female" class="radio radio-primary" />
                 </label>
             </div>
-            <app-text-input type="date" label="Date of Birth" formControlName="dateOfBirth" />
-            <app-text-input label="City" formControlName="city" />
-            <app-text-input label="Country" formControlName="country" />
+            <app-text-input [type]="'date'" [label]="'Date of Birth'" formControlName="dateOfBirth" />
+            <app-text-input [label]="'City'" formControlName="city" />
+            <app-text-input [label]="'Country'" formControlName="country" />
             <div class="flex items-center justify-end gap-3">
                 <button (click)="prevStep()" type="button" class="btn">Back</button>
                 <button [disabled]="!profileForm.valid" (click)="register()" class="btn btn-primary"

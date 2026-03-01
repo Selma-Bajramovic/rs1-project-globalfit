@@ -5,8 +5,7 @@ import { Router, RouterOutlet } from '@angular/router';
 @Component({
   selector: 'app-root',
   imports: [Nav, RouterOutlet],
-  templateUrl: './app.html',
-  styleUrl: './app.css'
+  templateUrl: './app.html'
 })
 export class App{
   protected router = inject(Router);

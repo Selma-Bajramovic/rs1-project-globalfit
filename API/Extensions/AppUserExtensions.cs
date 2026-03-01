@@ -1,6 +1,6 @@
+using API.DTOs;
 using API.Entities;
-using API.Models;
-using API.Services;
+using API.Interfaces.Services;
 
 namespace API.Extensions;
 

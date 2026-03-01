@@ -1,10 +1,8 @@
-using System;
-using API.Entities;
 using System.Text.Json;
-using Microsoft.EntityFrameworkCore;
-using System.Security.Cryptography;
-using System.Text;
+using API.DTOs;
+using API.Entities;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace API.Data;
 
@@ -15,7 +13,6 @@ public class Seed
         if (await userManager.Users.AnyAsync()) return;
 
         var memberData = await File.ReadAllTextAsync("Data/UserSeedData.json");
-
         var members = JsonSerializer.Deserialize<List<SeedUserDto>>(memberData);
 
         if (members == null)
@@ -24,50 +21,52 @@ public class Seed
             return;
         }
 
-
         foreach (var member in members)
-        {   
+        {
             var user = new AppUser
             {
                 Id = member.Id,
                 Email = member.Email,
                 UserName = member.Email,
                 DisplayName = member.DisplayName,
-                ImageUrl = member.ImageUrl,
-                Member = new Member
-                {
-                    Id = member.Id,
-                    DisplayName = member.DisplayName,
-                    Description = member.Description,
-                    DateOfBirth = member.DateOfBirth,
-                    ImageUrl = member.ImageUrl,
-                    Gender = member.Gender,
-                    City = member.City,
-                    Country = member.Country,
-                    Created = member.Created,
-                    LastActive = member.LastActive
-                }
+                ImageUrl = member.ImageUrl ?? string.Empty,
+                Description = member.Description ?? string.Empty,
+                DateOfBirth = member.DateOfBirth,
+                Gender = member.Gender,
+                City = member.City,
+                Country = member.Country,
+                Created = member.Created,
+                LastActive = member.LastActive
             };
 
-            user.Member.Photos.Add(new Photo
+            if (!string.IsNullOrEmpty(member.ImageUrl))
             {
-                Url = member.ImageUrl!,
-                MemberId = member.Id,
-            });
+                user.Photos.Add(new Photo
+                {
+                    Url = member.ImageUrl,
+                    AppUserId = member.Id
+                });
+            }
 
-           var result = await userManager.CreateAsync(user, "Pa$$w0rd");
-           if (!result.Succeeded)
-           {
-               Console.WriteLine(result.Errors.First().Description);
-           }
-           await userManager.AddToRoleAsync(user, "Member");
+            var result = await userManager.CreateAsync(user, "Pa$$w0rd");
+
+            if (!result.Succeeded)
+            {
+                Console.WriteLine(result.Errors.First().Description);
+            }
+
+            await userManager.AddToRoleAsync(user, "Member");
         }
 
         var admin = new AppUser
         {
             UserName = "admin@test.com",
             Email = "admin@test.com",
-            DisplayName = "Admin"
+            DisplayName = "Admin",
+            Gender = "Male",
+            City = "Admin City",
+            Country = "Admin Country",
+            DateOfBirth = new DateOnly(1990, 1, 1)
         };
 
         await userManager.CreateAsync(admin, "Pa$$w0rd");

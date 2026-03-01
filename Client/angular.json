@@ -51,7 +51,7 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kB",
+                  "maximumWarning": "700kB",
                   "maximumError": "1MB"
                 },
                 {
@@ -71,11 +71,6 @@
           "defaultConfiguration": "production"
         },
         "serve": {
-          "options": {
-            "ssl":true,
-            "sslCert": "./ssl/localhost.pem",
-            "sslKey": "./ssl/localhost-key.pem"
-          },
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {

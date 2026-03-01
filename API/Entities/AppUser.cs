@@ -1,19 +1,21 @@
-using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Identity;
 
 namespace API.Entities;
 
 public class AppUser : IdentityUser
 {
-
-    [Required, MaxLength(100)]
-    public required string DisplayName { get; set; }
-
-    public string? ImageUrl { get; set; }
-
+    // Profile info
+    public string DisplayName { get; set; } = string.Empty;
+    public string ImageUrl { get; set; } = string.Empty;
+    public DateOnly DateOfBirth { get; set; }
+    public string Gender { get; set; } = string.Empty;
+    public string City { get; set; } = string.Empty;
+    public string Country { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public DateTime Created { get; set; } = DateTime.UtcNow;
+    public DateTime LastActive { get; set; } = DateTime.UtcNow;
     public string? RefreshToken { get; set; }
     public DateTime? RefreshTokenExpiry { get; set; }
-
-    //Navigation properties
-    public Member Member { get; set; } = null!;
+    public ICollection<Photo> Photos { get; set; } = [];
+    public ICollection<TrainingReservation> TrainingReservations { get; set; } = [];
 }

@@ -1,11 +1,11 @@
-import { Component, inject, OnInit, signal} from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AccoutService } from '../../core/services/accout-service';
-import { Router, RouterLink, RouterLinkActive } from "@angular/router";
-import { ToastService } from '../../core/services/toast-service';
-import { themes } from '../theme';
-import { TrainingReservationsService } from '../../core/services/training-reservations-service';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { AccountService } from '../../core/services/account.service';
+import { ToastService } from '../../core/services/toast.service';
+import { TrainingReservationsService } from '../../core/services/training-reservations.service';
 import { HasRole } from '../../shared/directives/has-role';
+import { themes } from '../theme';
 
 @Component({
   selector: 'app-nav',
@@ -14,22 +14,21 @@ import { HasRole } from '../../shared/directives/has-role';
   styleUrl: './nav.css',
 })
 export class Nav implements OnInit {
-  protected accountService = inject(AccoutService);
+  protected accountService = inject(AccountService);
   private router = inject(Router);
   private toast = inject(ToastService);
   private trainingReservationsService = inject(TrainingReservationsService);
-  protected creds: any = {}
+  
   protected selectedTheme = signal<string>(localStorage.getItem('theme') || 'light');
   protected themes = themes;
   protected hasReservations = signal<boolean>(false);
 
   ngOnInit(): void {
     document.documentElement.setAttribute('data-theme', this.selectedTheme());
-    this.accountService.loadCurrentUser();
     this.checkMyReservations();
   }
 
-  handleSelectTheme(theme: string) {
+  handleSelectTheme(theme: string): void {
     this.selectedTheme.set(theme);
     localStorage.setItem('theme', theme);
     document.documentElement.setAttribute('data-theme', theme);
@@ -37,7 +36,7 @@ export class Nav implements OnInit {
     if (elem) elem.blur();
   }
 
-  checkMyReservations() {
+  checkMyReservations(): void {
     if (!this.accountService.currentUser()) {
       this.hasReservations.set(false);
       return;
@@ -49,27 +48,21 @@ export class Nav implements OnInit {
     });
   }
 
-  goToMyReservations() {
+  goToMyReservations(): void {
     this.router.navigateByUrl('/my-reservations');
   }
 
+  goToLogin(): void {
+    this.router.navigateByUrl('/login');
+  }
 
-  login() {
-    this.accountService.login(this.creds).subscribe({
+  logout(): void {
+    this.accountService.logout().subscribe({
       next: () => {
-        this.router.navigateByUrl('/membership');
-        this.toast.success('Logged in successfully');
-        this.creds = {};
-      },
-      error: error => {
-        this.toast.error(error.error.title); // sa .title radi bez njega ne radi, ako bude greski kasnije skloni .title pa vidi kako ces rijestii [object Object]
+        this.hasReservations.set(false);
+        this.router.navigateByUrl('/');
+        this.toast.success('Logged out successfully');
       }
-    })
-  } 
-
-  logout() {
-    this.accountService.logout();
-    this.hasReservations.set(false);
-    this.router.navigateByUrl('/');
+    });
   }
 }

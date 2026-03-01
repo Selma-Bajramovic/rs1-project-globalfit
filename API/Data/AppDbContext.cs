@@ -4,46 +4,68 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
-namespace API.Data
+namespace API.Data;
+
+public class AppDbContext(DbContextOptions options) : IdentityDbContext<AppUser>(options)
 {
-    public class AppDbContext(DbContextOptions options) : IdentityDbContext<AppUser>(options)
+    public DbSet<Photo> Photos { get; set; }
+    public DbSet<TrainingReservation> TrainingReservations { get; set; }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        public DbSet<Member> Members { get; set; }
-        public DbSet<Photo> Photos { get; set; }
-        public DbSet<TrainingReservation> TrainingReservations { get; set; }
+        base.OnModelCreating(modelBuilder);
 
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        // Seed roles
+        modelBuilder.Entity<IdentityRole>()
+            .HasData(
+                new IdentityRole { Id = "member-id", Name = "Member", NormalizedName = "MEMBER" },
+                new IdentityRole { Id = "moderator-id", Name = "Moderator", NormalizedName = "MODERATOR" },
+                new IdentityRole { Id = "admin-id", Name = "Admin", NormalizedName = "ADMIN" }
+            );
+
+        // Unique email index
+        modelBuilder.Entity<AppUser>()
+            .HasIndex(u => u.Email)
+            .IsUnique();
+
+        // AppUser -> Photos relationship
+        modelBuilder.Entity<AppUser>()
+            .HasMany(u => u.Photos)
+            .WithOne(p => p.User)
+            .HasForeignKey(p => p.AppUserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // AppUser -> TrainingReservations relationship
+        modelBuilder.Entity<AppUser>()
+            .HasMany(u => u.TrainingReservations)
+            .WithOne(tr => tr.User!)
+            .HasForeignKey(tr => tr.AppUserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // DateOnly and TimeOnly converters for SQL Server
+        var dateOnlyConverter = new ValueConverter<DateOnly, DateTime>(
+            v => v.ToDateTime(TimeOnly.MinValue),
+            v => DateOnly.FromDateTime(v)
+        );
+
+        var timeOnlyConverter = new ValueConverter<TimeOnly, TimeSpan>(
+            v => v.ToTimeSpan(),
+            v => TimeOnly.FromTimeSpan(v)
+        );
+
+        // TrainingReservation configuration
+        modelBuilder.Entity<TrainingReservation>(e =>
         {
-            base.OnModelCreating(modelBuilder);
+            e.Property(x => x.Date).HasConversion(dateOnlyConverter);
+            e.Property(x => x.StartTime).HasConversion(timeOnlyConverter);
+            e.Property(x => x.EndTime).HasConversion(timeOnlyConverter);
+            e.HasIndex(x => new { x.TrainerName, x.Date, x.StartTime }).IsUnique();
+        });
 
-            modelBuilder.Entity<IdentityRole>()
-                .HasData(
-                  new IdentityRole { Id = "member-id", Name = "Member", NormalizedName = "MEMBER" },
-                  new IdentityRole { Id = "moderator-id", Name = "Moderator", NormalizedName = "MODERATOR" },
-                  new IdentityRole { Id = "admin-id", Name = "Admin", NormalizedName = "ADMIN" }
-            );
-
-            modelBuilder.Entity<AppUser>()
-                .HasIndex(u => u.Email)
-                .IsUnique();
-
-            var dateOnlyConverter = new ValueConverter<DateOnly, string>(
-                v => v.ToString("yyyy-MM-dd"),
-                v => DateOnly.Parse(v)
-            );
-
-            var timeOnlyConverter = new ValueConverter<TimeOnly, string>(
-                v => v.ToString("HH:mm"),
-                v => TimeOnly.Parse(v)
-            );
-
-            modelBuilder.Entity<TrainingReservation>(e =>
-            {
-                e.Property(x => x.Date).HasConversion(dateOnlyConverter);
-                e.Property(x => x.StartTime).HasConversion(timeOnlyConverter);
-                e.Property(x => x.EndTime).HasConversion(timeOnlyConverter);
-                e.HasIndex(x => new { x.TrainerName, x.Date, x.StartTime }).IsUnique();
-            });
-        }
+        // Photo configuration
+        modelBuilder.Entity<Photo>(e =>
+        {
+            e.HasIndex(p => p.AppUserId);
+        });
     }
 }

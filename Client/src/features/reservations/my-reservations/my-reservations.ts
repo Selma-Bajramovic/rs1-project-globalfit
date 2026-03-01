@@ -1,7 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { ToastService } from '../../../core/services/toast-service';
-import { TrainingReservationsService } from '../../../core/services/training-reservations-service';
+import { ToastService } from '../../../core/services/toast.service';
+import { TrainingReservationsService } from '../../../core/services/training-reservations.service';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { LocalDatePipe } from '../../../shared/pipes/local-date.pipe';
 
@@ -128,7 +128,7 @@ export class MyReservations implements OnInit {
   }
 
   goToProgram() {
-    this.router.navigateByUrl('/program');
+    this.router.navigateByUrl('/training');
   }
 
   canUpdate(r: MyReservation): boolean {

@@ -1,8 +1,8 @@
 import { HttpInterceptorFn } from '@angular/common/http';
+import { inject } from '@angular/core';
 import { catchError } from 'rxjs';
-import { ToastService } from '../services/toast-service';
-import { inject } from '@angular/core/primitives/di';
 import { NavigationExtras, Router } from '@angular/router';
+import { ToastService } from '../services/toast.service';
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const toast = inject(ToastService);
@@ -10,24 +10,28 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(req).pipe(
     catchError(error => {
-      if(error) {
+      if (error) {
         switch (error.status) {
           case 400:
-            if(error.error.errors){
+            if (error.error.errors) {
               const modelStateErrors = [];
               for (const key in error.error.errors) {
                 if (error.error.errors[key]) {
                   modelStateErrors.push(error.error.errors[key]);
                 }
+              }
+              throw modelStateErrors.flat();
+            } else {
+              toast.error(error.error);
             }
-            throw modelStateErrors.flat()
-          } else{
-            toast.error(error.error)
-          }
             break;
           case 401:
+          if (req.url.includes('/account/login')) {
+            toast.error('Invalid email or password.');
+          } else {
             toast.error('Unauthorized access. Please log in.');
-            break;
+          }
+          break;
           case 404:
             router.navigateByUrl('/not-found');
             break;
@@ -35,7 +39,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
             const navigationExtras: NavigationExtras = { state: { error: error.error } };
             router.navigateByUrl('/server-error', navigationExtras);
             break;
-            default:
+          default:
             toast.error('An unexpected error occurred.');
             break;
         }
@@ -43,5 +47,5 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
       throw error;
     })
-  ) 
+  );
 };
