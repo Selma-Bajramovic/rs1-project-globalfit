@@ -10,6 +10,8 @@ public class AppDbContext(DbContextOptions options) : IdentityDbContext<AppUser>
 {
     public DbSet<Photo> Photos { get; set; }
     public DbSet<TrainingReservation> TrainingReservations { get; set; }
+    public DbSet<Product> Products { get; set; }
+    public DbSet<ProductCategory> ProductCategories { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -66,6 +68,23 @@ public class AppDbContext(DbContextOptions options) : IdentityDbContext<AppUser>
         modelBuilder.Entity<Photo>(e =>
         {
             e.HasIndex(p => p.AppUserId);
+        });
+
+        // Product configuration
+        modelBuilder.Entity<Product>(e =>
+        {
+            e.Property(x => x.Price).HasColumnType("decimal(18,2)");
+            e.HasOne(x => x.Category)
+             .WithMany(c => c.Products)
+             .HasForeignKey(x => x.CategoryId)
+             .OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => x.Name);
+        });
+
+        // ProductCategory configuration
+        modelBuilder.Entity<ProductCategory>(e =>
+        {
+            e.HasIndex(x => x.Name).IsUnique();
         });
     }
 }
