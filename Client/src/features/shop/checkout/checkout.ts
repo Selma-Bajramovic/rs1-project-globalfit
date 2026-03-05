@@ -5,11 +5,12 @@ import { Router, RouterLink } from '@angular/router';
 import { CartService } from '../../../core/services/cart.service';
 import { OrderService } from '../../../core/services/order.service';
 import { ToastService } from '../../../core/services/toast.service';
+import {KmCurrencyPipe} from '../../../shared/pipes/km-currency.pipe';
 
 @Component({
   selector: 'app-checkout',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, KmCurrencyPipe],
   templateUrl: './checkout.html'
 })
 export class Checkout {

@@ -90,9 +90,9 @@
               <div class="flex justify-between items-center py-2 border-b border-base-200 last:border-0">
                 <div>
                   <p class="font-semibold">{{ item.product.name }}</p>
-                  <p class="text-sm opacity-60">{{ item.product.price | number:'1.2-2' }} KM × {{ item.quantity }}</p>
+                  <p class="text-sm opacity-60">{{ item.product.price | kmCurrency }} × {{ item.quantity }}</p>
                 </div>
-                <p class="font-bold">{{ item.product.price * item.quantity | number:'1.2-2' }} KM</p>
+                <p class="font-bold">{{ item.product.price * item.quantity | kmCurrency }} </p>
               </div>
             }
           </div>
@@ -102,7 +102,7 @@
         <div class="rounded-2xl border border-base-300 bg-base-200 p-4">
           <div class="flex justify-between mb-2">
             <span class="opacity-70">Subtotal</span>
-            <span class="font-bold">{{ cartService.subtotal() | number:'1.2-2' }} KM</span>
+            <span class="font-bold">{{ cartService.subtotal() | kmCurrency }} </span>
           </div>
           <div class="flex justify-between mb-2">
             <span class="opacity-70">Delivery</span>
@@ -110,14 +110,14 @@
               @if (cartService.deliveryFee() === 0) {
                 <span class="text-success">FREE</span>
               } @else {
-                {{ cartService.deliveryFee() | number:'1.2-2' }} KM
+                {{ cartService.deliveryFee() | kmCurrency }}
               }
             </span>
           </div>
           <div class="divider my-1"></div>
           <div class="flex justify-between">
             <span class="font-extrabold text-lg">Total</span>
-            <span class="font-extrabold text-lg text-primary">{{ cartService.total() | number:'1.2-2' }} KM</span>
+            <span class="font-extrabold text-lg text-primary">{{ cartService.total() | kmCurrency }} </span>
           </div>
         </div>
 

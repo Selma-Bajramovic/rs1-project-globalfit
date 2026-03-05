@@ -93,7 +93,7 @@
 
             <div class="flex items-center justify-between mt-3">
               <span class="text-xl font-extrabold text-primary">
-                {{ product.price | number:'1.2-2' }} KM
+                {{ product.price | kmCurrency }}
               </span>
               <span class="text-xs opacity-50">
                 {{ product.stock }} in stock

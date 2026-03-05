@@ -28,7 +28,7 @@
           <div class="flex-1">
             <p class="font-extrabold tracking-wide">{{ item.product.name }}</p>
             <p class="text-sm opacity-60">{{ item.product.categoryName }}</p>
-            <p class="text-primary font-bold mt-1">{{ item.product.price | number:'1.2-2' }} KM</p>
+            <p class="text-primary font-bold mt-1">{{ item.product.price | kmCurrency }}</p>
 
             <button class="text-xs opacity-60 hover:opacity-100 hover:text-primary mt-1 underline underline-offset-2 transition-opacity"
                     (click)="cartService.saveForLater(item.product.id)">
@@ -45,7 +45,7 @@
           </div>
 
           <p class="w-24 text-right font-extrabold">
-            {{ item.product.price * item.quantity | number:'1.2-2' }} KM
+            {{ item.product.price * item.quantity | kmCurrency }}
           </p>
 
           <button class="btn btn-sm btn-ghost text-error"
@@ -64,7 +64,7 @@
     <div class="mt-8 rounded-2xl border border-base-300 bg-base-200 p-6 ml-auto max-w-sm">
       <div class="flex justify-between mb-2">
         <span class="opacity-70">Subtotal</span>
-        <span class="font-bold">{{ cartService.subtotal() | number:'1.2-2' }} KM</span>
+        <span class="font-bold">{{ cartService.subtotal() | kmCurrency  }}</span>
       </div>
       <div class="flex justify-between mb-4">
         <span class="opacity-70">Delivery</span>
@@ -72,7 +72,7 @@
           @if (cartService.deliveryFee() === 0) {
             <span class="text-success">FREE</span>
           } @else {
-            {{ cartService.deliveryFee() | number:'1.2-2' }} KM
+            {{ cartService.deliveryFee() | kmCurrency }}
           }
         </span>
       </div>
@@ -82,7 +82,7 @@
       <div class="divider my-2"></div>
       <div class="flex justify-between mb-6">
         <span class="font-extrabold text-lg">Total</span>
-        <span class="font-extrabold text-lg text-primary">{{ cartService.total() | number:'1.2-2' }} KM</span>
+        <span class="font-extrabold text-lg text-primary">{{ cartService.total() | kmCurrency }}</span>
       </div>
       <button class="btn btn-primary w-full font-bold" (click)="goToCheckout()">
         Proceed to Checkout
@@ -113,7 +113,7 @@
             <div class="flex-1">
               <p class="font-extrabold tracking-wide">{{ item.product.name }}</p>
               <p class="text-sm opacity-60">{{ item.product.categoryName }}</p>
-              <p class="text-primary font-bold mt-1">{{ item.product.price | number:'1.2-2' }} KM</p>
+              <p class="text-primary font-bold mt-1">{{ item.product.price | kmCurrency }}</p>
             </div>
 
             <div class="flex flex-col gap-2 items-end">

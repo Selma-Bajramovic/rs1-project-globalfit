@@ -95,7 +95,7 @@
               <td>
                 <span class="badge badge-outline">{{ product.categoryName }}</span>
               </td>
-              <td class="font-bold">{{ product.price | number:'1.2-2' }} KM</td>
+              <td class="font-bold">{{ product.price | kmCurrency  }}</td>
               <td>{{ product.stock }}</td>
               <td>
                 @if (product.isAvailable) {

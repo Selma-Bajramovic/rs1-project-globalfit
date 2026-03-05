@@ -6,11 +6,12 @@ import { ProductDto, ProductParams } from '../../../models/product.dto';
 import { ProductCategoryDto } from '../../../models/product-category.dto';
 import { Pagination } from '../../../models/pagination';
 import { ToastService } from '../../../core/services/toast.service';
+import {KmCurrencyPipe} from '../../../shared/pipes/km-currency.pipe';
 
 @Component({
   selector: 'app-admin-products',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, KmCurrencyPipe],
   templateUrl: './admin-products.html'
 })
 export class AdminProducts implements OnInit {

@@ -12,11 +12,12 @@ import { CartService } from '../../../core/services/cart.service';
 import { ProductDto, ProductParams } from '../../../models/product.dto';
 import { ProductCategoryDto } from '../../../models/product-category.dto';
 import { Pagination } from '../../../models/pagination';
+import {KmCurrencyPipe} from '../../../shared/pipes/km-currency.pipe';
 
 @Component({
   selector: 'app-shop',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, KmCurrencyPipe],
   templateUrl: './shop.html'
 })
 export class Shop implements OnInit, OnDestroy {
