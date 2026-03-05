@@ -19,7 +19,7 @@ export const routes: Routes = [
   {
     path: 'shop',
     loadComponent: () =>
-      import('../features/shop/products/shop').then((m) => m.Shop),
+      import('../features/shop/shop/shop').then((m) => m.Shop),
   },
   {
     path: 'register',

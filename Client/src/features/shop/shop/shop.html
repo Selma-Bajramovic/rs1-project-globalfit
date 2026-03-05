@@ -13,8 +13,16 @@
   <!-- Filters -->
   <div class="card bg-base-200 rounded-2xl p-6 mb-8" [formGroup]="filterForm">
     <div class="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
-      <input type="text" placeholder="Search by name" class="input input-bordered w-full"
-             formControlName="name" />
+
+      <!-- ← IZMJENA: search input umotan u div sa spinnerom -->
+      <div class="relative">
+        <input type="text" placeholder="Search by name"
+               class="input input-bordered w-full pr-8"
+               formControlName="name" />
+        @if (isLoading()) {
+          <span class="loading loading-spinner loading-xs absolute right-3 top-3.5 text-primary"></span>
+        }
+      </div>
 
       <select class="select select-bordered w-full" formControlName="categoryId">
         <option value="">All categories</option>
@@ -61,7 +69,6 @@
       @for (product of products(); track product.id) {
         <div class="card bg-base-100 border border-base-300 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
 
-          <!-- Image -->
           <figure class="px-4 pt-4">
             @if (product.imageUrl) {
               <img [src]="product.imageUrl" [alt]="product.name"
@@ -74,20 +81,16 @@
           </figure>
 
           <div class="card-body p-4">
-            <!-- Category badge -->
             <span class="badge badge-outline badge-sm">{{ product.categoryName }}</span>
 
-            <!-- Name -->
             <h3 class="font-extrabold tracking-wide mt-1 leading-tight">
               {{ product.name }}
             </h3>
 
-            <!-- Description -->
             <p class="text-sm opacity-60 line-clamp-2 mt-1">
               {{ product.description }}
             </p>
 
-            <!-- Price + Stock -->
             <div class="flex items-center justify-between mt-3">
               <span class="text-xl font-extrabold text-primary">
                 {{ product.price | number:'1.2-2' }} KM
@@ -97,7 +100,6 @@
               </span>
             </div>
 
-            <!-- Add to Cart -->
             <div class="mt-4">
               @if (product.isAvailable && product.stock > 0) {
                 <button class="btn btn-primary w-full font-bold"

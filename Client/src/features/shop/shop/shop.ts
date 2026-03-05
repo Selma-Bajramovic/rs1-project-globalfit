@@ -1,8 +1,10 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { Subject, takeUntil } from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { ProductService } from '../../../core/services/product.service';
 import { AccountService } from '../../../core/services/account.service';
 import { ToastService } from '../../../core/services/toast.service';
@@ -17,7 +19,7 @@ import { Pagination } from '../../../models/pagination';
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './shop.html'
 })
-export class Shop implements OnInit {
+export class Shop implements OnInit, OnDestroy {
   private productService = inject(ProductService);
   protected accountService = inject(AccountService);
   private toast = inject(ToastService);
@@ -28,6 +30,8 @@ export class Shop implements OnInit {
   categories = signal<ProductCategoryDto[]>([]);
   pagination = signal<Pagination | null>(null);
   isLoading = signal(false);
+
+  private destroy$ = new Subject<void>();
 
   productParams: ProductParams = {
     pageNumber: 1,
@@ -46,6 +50,15 @@ export class Shop implements OnInit {
   ngOnInit() {
     this.loadProducts();
     this.loadCategories();
+
+    this.filterForm.get('name')!.valueChanges.pipe(
+      debounceTime(400),
+      distinctUntilChanged(),
+      takeUntil(this.destroy$)
+    ).subscribe(() => {
+      this.productParams.pageNumber = 1;
+      this.applyFilters();
+    });
   }
 
   loadProducts() {
@@ -57,7 +70,7 @@ export class Shop implements OnInit {
         this.isLoading.set(false);
       },
       error: () => {
-        this.toast.error('Failed to load products.');
+        this.toast.error('Failed to load shop.');
         this.isLoading.set(false);
       }
     });
@@ -115,5 +128,10 @@ export class Shop implements OnInit {
 
   get pages() {
     return Array.from({ length: this.totalPages }, (_, i) => i + 1);
+  }
+
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }
