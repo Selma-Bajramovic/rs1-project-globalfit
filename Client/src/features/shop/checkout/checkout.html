@@ -1,0 +1,147 @@
+<div class="card bg-base-100 w-full max-w-2xl mx-auto flex flex-col p-6 rounded-lg shadow-lg mt-12">
+  <div class="card-title justify-center text-3xl text-primary font-extrabold tracking-wide">
+    CHECKOUT
+  </div>
+
+  <div class="card-body w-full">
+
+    <!-- Steps -->
+    <ul class="steps mb-6">
+      <li class="step step-primary">Delivery Info</li>
+      <li class="step" [class.step-primary]="currentStep() === 2">Order Summary</li>
+    </ul>
+
+    <!-- Step 1 - Delivery Info -->
+    @if (currentStep() === 1) {
+      <form [formGroup]="deliveryForm" class="flex flex-col gap-4 w-full">
+
+        <div>
+          <label class="label"><span class="label-text font-semibold">Full Name *</span></label>
+          <input type="text" class="input input-bordered w-full" formControlName="fullName"
+                 [class.input-error]="deliveryForm.get('fullName')?.invalid && deliveryForm.get('fullName')?.touched" />
+          @if (deliveryForm.get('fullName')?.hasError('required') && deliveryForm.get('fullName')?.touched) {
+            <p class="text-error text-sm mt-1">Full name is required.</p>
+          }
+        </div>
+
+        <div>
+          <label class="label"><span class="label-text font-semibold">Address *</span></label>
+          <input type="text" class="input input-bordered w-full" formControlName="address"
+                 [class.input-error]="deliveryForm.get('address')?.invalid && deliveryForm.get('address')?.touched" />
+          @if (deliveryForm.get('address')?.hasError('required') && deliveryForm.get('address')?.touched) {
+            <p class="text-error text-sm mt-1">Address is required.</p>
+          }
+        </div>
+
+        <div>
+          <label class="label"><span class="label-text font-semibold">City *</span></label>
+          <input type="text" class="input input-bordered w-full" formControlName="city"
+                 [class.input-error]="deliveryForm.get('city')?.invalid && deliveryForm.get('city')?.touched" />
+          @if (deliveryForm.get('city')?.hasError('required') && deliveryForm.get('city')?.touched) {
+            <p class="text-error text-sm mt-1">City is required.</p>
+          }
+        </div>
+
+        <div>
+          <label class="label"><span class="label-text font-semibold">Phone *</span></label>
+          <input type="text" class="input input-bordered w-full" formControlName="phone"
+                 [class.input-error]="deliveryForm.get('phone')?.invalid && deliveryForm.get('phone')?.touched" />
+          @if (deliveryForm.get('phone')?.hasError('required') && deliveryForm.get('phone')?.touched) {
+            <p class="text-error text-sm mt-1">Phone is required.</p>
+          }
+        </div>
+
+        <div>
+          <label class="label"><span class="label-text font-semibold">Delivery Note</span></label>
+          <textarea class="textarea textarea-bordered w-full" formControlName="deliveryNote"
+                    placeholder="Optional: special instructions for delivery..."></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 mt-2">
+          <button type="button" class="btn" routerLink="/cart">Back to Cart</button>
+          <button type="button" class="btn btn-primary font-bold" (click)="nextStep()">
+            Next
+          </button>
+        </div>
+
+      </form>
+    }
+
+    <!-- Step 2 - Order Summary -->
+    @if (currentStep() === 2) {
+      <div class="flex flex-col gap-4">
+
+        <!-- Delivery details recap -->
+        <div class="rounded-2xl border border-base-300 bg-base-200 p-4">
+          <h3 class="font-extrabold tracking-wide mb-3">DELIVERY DETAILS</h3>
+          <p><span class="opacity-60">Name:</span> <span class="font-semibold">{{ deliveryForm.value.fullName }}</span></p>
+          <p><span class="opacity-60">Address:</span> <span class="font-semibold">{{ deliveryForm.value.address }}, {{ deliveryForm.value.city }}</span></p>
+          <p><span class="opacity-60">Phone:</span> <span class="font-semibold">{{ deliveryForm.value.phone }}</span></p>
+          @if (deliveryForm.value.deliveryNote) {
+            <p><span class="opacity-60">Note:</span> <span class="font-semibold">{{ deliveryForm.value.deliveryNote }}</span></p>
+          }
+        </div>
+
+        <!-- Order items -->
+        <div class="rounded-2xl border border-base-300 bg-base-100 p-4">
+          <h3 class="font-extrabold tracking-wide mb-3">ORDER ITEMS</h3>
+          <div class="flex flex-col gap-2">
+            @for (item of cartService.items(); track item.product.id) {
+              <div class="flex justify-between items-center py-2 border-b border-base-200 last:border-0">
+                <div>
+                  <p class="font-semibold">{{ item.product.name }}</p>
+                  <p class="text-sm opacity-60">{{ item.product.price | number:'1.2-2' }} KM × {{ item.quantity }}</p>
+                </div>
+                <p class="font-bold">{{ item.product.price * item.quantity | number:'1.2-2' }} KM</p>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Price summary -->
+        <div class="rounded-2xl border border-base-300 bg-base-200 p-4">
+          <div class="flex justify-between mb-2">
+            <span class="opacity-70">Subtotal</span>
+            <span class="font-bold">{{ cartService.subtotal() | number:'1.2-2' }} KM</span>
+          </div>
+          <div class="flex justify-between mb-2">
+            <span class="opacity-70">Delivery</span>
+            <span class="font-bold">
+              @if (cartService.deliveryFee() === 0) {
+                <span class="text-success">FREE</span>
+              } @else {
+                {{ cartService.deliveryFee() | number:'1.2-2' }} KM
+              }
+            </span>
+          </div>
+          <div class="divider my-1"></div>
+          <div class="flex justify-between">
+            <span class="font-extrabold text-lg">Total</span>
+            <span class="font-extrabold text-lg text-primary">{{ cartService.total() | number:'1.2-2' }} KM</span>
+          </div>
+        </div>
+
+        <!-- Payment method -->
+        <div class="rounded-2xl border border-primary/30 bg-primary/10 p-4">
+          <p class="font-extrabold tracking-wide">PAYMENT METHOD</p>
+          <p class="mt-1 opacity-80">💵 Cash on Delivery — pay when your order arrives.</p>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 mt-2">
+          <button type="button" class="btn" (click)="prevStep()">Back</button>
+          <button type="button" class="btn btn-primary font-bold"
+                  (click)="placeOrder()"
+                  [disabled]="isSubmitting()">
+            @if (isSubmitting()) {
+              <span class="loading loading-spinner loading-sm"></span>
+            } @else {
+              Place Order
+            }
+          </button>
+        </div>
+
+      </div>
+    }
+
+  </div>
+</div>

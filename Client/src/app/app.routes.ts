@@ -60,6 +60,11 @@ export const routes: Routes = [
         loadComponent: () =>
           import('../features/shop/cart/cart').then((m) => m.Cart),
       },
+      {
+        path: 'checkout',
+        loadComponent: () =>
+          import('../features/shop/checkout/checkout').then((m) => m.Checkout),
+      },
     ],
   },
   {
