@@ -12,6 +12,8 @@ public class AppDbContext(DbContextOptions options) : IdentityDbContext<AppUser>
     public DbSet<TrainingReservation> TrainingReservations { get; set; }
     public DbSet<Product> Products { get; set; }
     public DbSet<ProductCategory> ProductCategories { get; set; }
+    public DbSet<Order> Orders { get; set; }
+    public DbSet<OrderItem> OrderItems { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -85,6 +87,32 @@ public class AppDbContext(DbContextOptions options) : IdentityDbContext<AppUser>
         modelBuilder.Entity<ProductCategory>(e =>
         {
             e.HasIndex(x => x.Name).IsUnique();
+        });
+
+        // Order configuration
+        modelBuilder.Entity<Order>(e =>
+        {
+            e.Property(x => x.TotalAmount).HasColumnType("decimal(18,2)");
+            e.Property(x => x.DeliveryFee).HasColumnType("decimal(18,2)");
+            e.HasOne(x => x.User)
+             .WithMany()
+             .HasForeignKey(x => x.AppUserId)
+             .OnDelete(DeleteBehavior.Cascade);
+            e.HasMany(x => x.Items)
+             .WithOne(i => i.Order)
+             .HasForeignKey(i => i.OrderId)
+             .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // OrderItem configuration
+        modelBuilder.Entity<OrderItem>(e =>
+        {
+            e.Property(x => x.UnitPrice).HasColumnType("decimal(18,2)");
+            e.Ignore(x => x.Subtotal);
+            e.HasOne(x => x.Product)
+             .WithMany()
+             .HasForeignKey(x => x.ProductId)
+             .OnDelete(DeleteBehavior.Restrict);
         });
     }
 }

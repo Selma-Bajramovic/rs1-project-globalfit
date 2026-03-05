@@ -4,6 +4,7 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AccountService } from '../../core/services/account.service';
 import { ToastService } from '../../core/services/toast.service';
 import { TrainingReservationsService } from '../../core/services/training-reservations.service';
+import { CartService } from '../../core/services/cart.service';
 import { HasRole } from '../../shared/directives/has-role';
 import { themes } from '../theme';
 
@@ -15,10 +16,11 @@ import { themes } from '../theme';
 })
 export class Nav implements OnInit {
   protected accountService = inject(AccountService);
+  protected cartService = inject(CartService);
   private router = inject(Router);
   private toast = inject(ToastService);
   private trainingReservationsService = inject(TrainingReservationsService);
-  
+
   protected selectedTheme = signal<string>(localStorage.getItem('theme') || 'light');
   protected themes = themes;
   protected hasReservations = signal<boolean>(false);
@@ -41,7 +43,6 @@ export class Nav implements OnInit {
       this.hasReservations.set(false);
       return;
     }
-
     this.trainingReservationsService.getMyReservations().subscribe({
       next: items => this.hasReservations.set((items?.length || 0) > 0),
       error: () => this.hasReservations.set(false)
@@ -52,6 +53,10 @@ export class Nav implements OnInit {
     this.router.navigateByUrl('/my-reservations');
   }
 
+  goToCart(): void {
+    this.router.navigateByUrl('/cart');
+  }
+
   goToLogin(): void {
     this.router.navigateByUrl('/login');
   }
@@ -60,6 +65,7 @@ export class Nav implements OnInit {
     this.accountService.logout().subscribe({
       next: () => {
         this.hasReservations.set(false);
+        this.cartService.clearCart();
         this.router.navigateByUrl('/');
         this.toast.success('Logged out successfully');
       }

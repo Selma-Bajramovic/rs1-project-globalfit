@@ -55,6 +55,11 @@ export const routes: Routes = [
             (m) => m.MyReservations
           ),
       },
+      {
+        path: 'cart',
+        loadComponent: () =>
+          import('../features/shop/cart/cart').then((m) => m.Cart),
+      },
     ],
   },
   {

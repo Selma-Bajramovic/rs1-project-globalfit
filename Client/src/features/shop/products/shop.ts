@@ -3,12 +3,13 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import {ProductService} from '../../../core/services/product.service';
-import {AccountService} from '../../../core/services/account.service';
-import {ToastService} from '../../../core/services/toast.service';
-import {ProductDto, ProductParams} from '../../../models/product.dto';
-import {ProductCategoryDto} from '../../../models/product-category.dto';
-import {Pagination} from '../../../models/pagination';
+import { ProductService } from '../../../core/services/product.service';
+import { AccountService } from '../../../core/services/account.service';
+import { ToastService } from '../../../core/services/toast.service';
+import { CartService } from '../../../core/services/cart.service';
+import { ProductDto, ProductParams } from '../../../models/product.dto';
+import { ProductCategoryDto } from '../../../models/product-category.dto';
+import { Pagination } from '../../../models/pagination';
 
 @Component({
   selector: 'app-shop',
@@ -21,6 +22,7 @@ export class Shop implements OnInit {
   protected accountService = inject(AccountService);
   private toast = inject(ToastService);
   private router = inject(Router);
+  private cartService = inject(CartService);
 
   products = signal<ProductDto[]>([]);
   categories = signal<ProductCategoryDto[]>([]);
@@ -99,7 +101,7 @@ export class Shop implements OnInit {
       this.router.navigate(['/login']);
       return;
     }
-    // TODO: implement cart logic
+    this.cartService.addToCart(product);
     this.toast.success(`${product.name} added to cart!`);
   }
 
