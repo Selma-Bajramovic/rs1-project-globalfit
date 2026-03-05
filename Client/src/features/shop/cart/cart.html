@@ -4,12 +4,14 @@
     MY <span class="text-primary">CART</span>
   </h1>
 
-  @if (cartService.items().length === 0) {
+  @if (cartService.items().length === 0 && cartService.saved().length === 0) {
     <div class="text-center py-20">
       <p class="text-xl font-bold opacity-60">Your cart is empty.</p>
       <a routerLink="/shop" class="btn btn-primary mt-6 font-bold">Browse Shop</a>
     </div>
-  } @else {
+  }
+
+  @if (cartService.items().length > 0) {
     <div class="flex flex-col gap-4">
       @for (item of cartService.items(); track item.product.id) {
         <div class="flex items-center gap-4 rounded-2xl border border-base-300 bg-base-100 p-4">
@@ -27,6 +29,11 @@
             <p class="font-extrabold tracking-wide">{{ item.product.name }}</p>
             <p class="text-sm opacity-60">{{ item.product.categoryName }}</p>
             <p class="text-primary font-bold mt-1">{{ item.product.price | number:'1.2-2' }} KM</p>
+
+            <button class="text-xs opacity-60 hover:opacity-100 hover:text-primary mt-1 underline underline-offset-2 transition-opacity"
+                    (click)="cartService.saveForLater(item.product.id)">
+              Save for later
+            </button>
           </div>
 
           <div class="flex items-center gap-2">
@@ -82,4 +89,47 @@
       </button>
     </div>
   }
+
+  @if (cartService.saved().length > 0) {
+    <div class="mt-12">
+      <h2 class="text-2xl font-extrabold tracking-wide mb-4">
+        SAVED <span class="text-primary">FOR LATER</span>
+        <span class="ml-2 badge badge-outline">{{ cartService.saved().length }}</span>
+      </h2>
+
+      <div class="flex flex-col gap-4">
+        @for (item of cartService.saved(); track item.product.id) {
+          <div class="flex items-center gap-4 rounded-2xl border border-base-300 bg-base-100 p-4 opacity-80">
+
+            @if (item.product.imageUrl) {
+              <img [src]="item.product.imageUrl" [alt]="item.product.name"
+                   class="h-20 w-20 rounded-xl object-cover" />
+            } @else {
+              <div class="h-20 w-20 rounded-xl bg-base-200 flex items-center justify-center opacity-50 text-xs">
+                No image
+              </div>
+            }
+
+            <div class="flex-1">
+              <p class="font-extrabold tracking-wide">{{ item.product.name }}</p>
+              <p class="text-sm opacity-60">{{ item.product.categoryName }}</p>
+              <p class="text-primary font-bold mt-1">{{ item.product.price | number:'1.2-2' }} KM</p>
+            </div>
+
+            <div class="flex flex-col gap-2 items-end">
+              <button class="btn btn-sm btn-primary font-bold"
+                      (click)="cartService.moveToCart(item.product.id)">
+                Move to Cart
+              </button>
+              <button class="btn btn-sm btn-ghost text-error"
+                      (click)="cartService.removeFromSaved(item.product.id)">
+                Remove
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
 </div>
