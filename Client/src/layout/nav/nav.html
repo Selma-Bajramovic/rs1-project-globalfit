@@ -24,6 +24,8 @@
     @if (accountService.currentUser()) {
       <nav class="my-2 flex gap-3 text-lg uppercase text-white">
         <a *appHasRole="['Admin', 'Moderator']" routerLink="/admin" routerLinkActive="text-accent">Admin Panel</a>
+        <a *appHasRole="['Admin', 'Moderator']" routerLink="/admin/products" routerLinkActive="text-accent">Products</a>
+        <a routerLink="/shop" routerLinkActive="text-accent">Shop</a>
       </nav>
     }
 

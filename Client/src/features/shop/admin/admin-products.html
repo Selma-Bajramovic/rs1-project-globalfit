@@ -1,0 +1,238 @@
+<div class="mx-auto max-w-6xl px-4 pt-12 pb-8">
+
+  <!-- Header -->
+  <div class="flex items-center justify-between mb-8">
+    <div>
+      <h1 class="text-4xl font-extrabold tracking-wide">PRODUCT <span class="text-primary">MANAGEMENT</span></h1>
+      <p class="mt-1 opacity-70">Manage your supplement shop inventory</p>
+    </div>
+    <button class="btn btn-primary font-bold" (click)="openCreateModal()">
+      + Add Product
+    </button>
+  </div>
+
+  <!-- Filters -->
+  <div class="card bg-base-200 rounded-2xl p-6 mb-8" [formGroup]="filterForm">
+    <h2 class="text-lg font-extrabold tracking-wide mb-4">FILTERS</h2>
+
+    <div class="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
+      <input type="text" placeholder="Search by name" class="input input-bordered w-full"
+             formControlName="name" />
+
+      <select class="select select-bordered w-full" formControlName="categoryId">
+        <option value="">All categories</option>
+        @for (cat of categories(); track cat.id) {
+          <option [value]="cat.id">{{ cat.name }}</option>
+        }
+      </select>
+
+      <input type="number" placeholder="Min price" class="input input-bordered w-full"
+             formControlName="minPrice" />
+
+      <input type="number" placeholder="Max price" class="input input-bordered w-full"
+             formControlName="maxPrice" />
+
+      <select class="select select-bordered w-full" formControlName="isAvailable">
+        <option value="">All</option>
+        <option value="true">Available</option>
+        <option value="false">Unavailable</option>
+      </select>
+
+      <select class="select select-bordered w-full" formControlName="sortBy">
+        <option value="">Default</option>
+        <option value="nameAsc">Name A-Z</option>
+        <option value="priceAsc">Price ↑</option>
+        <option value="priceDesc">Price ↓</option>
+      </select>
+    </div>
+
+    <div class="mt-4 flex gap-3">
+      <button class="btn btn-primary font-bold" (click)="applyFilters()">Apply Filters</button>
+      <button class="btn btn-ghost" (click)="resetFilters()">Reset</button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  @if (isLoading()) {
+    <div class="flex justify-center py-20">
+      <span class="loading loading-spinner loading-lg text-primary"></span>
+    </div>
+  }
+
+  <!-- Table -->
+  @if (!isLoading()) {
+    <div class="overflow-x-auto rounded-2xl border border-base-300">
+      <table class="table w-full">
+        <thead class="bg-base-200">
+        <tr>
+          <th class="font-extrabold tracking-wide">Product</th>
+          <th class="font-extrabold tracking-wide">Category</th>
+          <th class="font-extrabold tracking-wide">Price</th>
+          <th class="font-extrabold tracking-wide">Stock</th>
+          <th class="font-extrabold tracking-wide">Status</th>
+          <th class="font-extrabold tracking-wide">Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+          @for (product of products(); track product.id) {
+            <tr class="hover">
+              <td>
+                <div class="flex items-center gap-3">
+                  @if (product.imageUrl) {
+                    <img [src]="product.imageUrl" [alt]="product.name"
+                         class="h-12 w-12 rounded-xl object-cover" />
+                  } @else {
+                    <div class="h-12 w-12 rounded-xl bg-base-300 flex items-center justify-center text-xs opacity-50">
+                      N/A
+                    </div>
+                  }
+                  <div>
+                    <p class="font-bold">{{ product.name }}</p>
+                    <p class="text-xs opacity-60 max-w-[200px] truncate">{{ product.description }}</p>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="badge badge-outline">{{ product.categoryName }}</span>
+              </td>
+              <td class="font-bold">{{ product.price | number:'1.2-2' }} KM</td>
+              <td>{{ product.stock }}</td>
+              <td>
+                @if (product.isAvailable) {
+                  <span class="badge badge-success gap-1">Available</span>
+                } @else {
+                  <span class="badge badge-error gap-1">Unavailable</span>
+                }
+              </td>
+              <td>
+                <div class="flex gap-2">
+                  <button class="btn btn-sm btn-ghost" (click)="openEditModal(product)">Edit</button>
+                  <button class="btn btn-sm btn-error btn-outline" (click)="openDeleteModal(product.id)">Delete</button>
+                </div>
+              </td>
+            </tr>
+          }
+          @empty {
+            <tr>
+              <td colspan="6" class="text-center py-12 opacity-60">No products found.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    @if (totalPages > 1) {
+      <div class="mt-6 flex justify-center gap-2">
+        @for (page of pages; track page) {
+          <button class="btn btn-sm"
+                  [class.btn-primary]="page === currentPage"
+                  [class.btn-ghost]="page !== currentPage"
+                  (click)="goToPage(page)">
+            {{ page }}
+          </button>
+        }
+      </div>
+    }
+  }
+</div>
+
+<!-- Create/Edit Modal -->
+@if (showModal()) {
+  <div class="modal modal-open">
+    <div class="modal-box max-w-lg">
+      <h3 class="text-2xl font-extrabold tracking-wide mb-6">
+        {{ editingProduct() ? 'EDIT PRODUCT' : 'ADD PRODUCT' }}
+      </h3>
+
+      <form [formGroup]="productForm" class="space-y-4">
+        <div>
+          <label class="label"><span class="label-text font-semibold">Name *</span></label>
+          <input type="text" class="input input-bordered w-full" formControlName="name"
+                 [class.input-error]="productForm.get('name')?.invalid && productForm.get('name')?.touched" />
+          @if (productForm.get('name')?.hasError('required') && productForm.get('name')?.touched) {
+            <p class="text-error text-sm mt-1">Name is required.</p>
+          }
+        </div>
+
+        <div>
+          <label class="label"><span class="label-text font-semibold">Description</span></label>
+          <textarea class="textarea textarea-bordered w-full" formControlName="description" rows="3"></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="label"><span class="label-text font-semibold">Price (KM) *</span></label>
+            <input type="number" class="input input-bordered w-full" formControlName="price"
+                   [class.input-error]="productForm.get('price')?.invalid && productForm.get('price')?.touched" />
+            @if (productForm.get('price')?.hasError('required') && productForm.get('price')?.touched) {
+              <p class="text-error text-sm mt-1">Price is required.</p>
+            }
+            @if (productForm.get('price')?.hasError('min') && productForm.get('price')?.touched) {
+              <p class="text-error text-sm mt-1">Price must be greater than 0.</p>
+            }
+          </div>
+
+          <div>
+            <label class="label"><span class="label-text font-semibold">Stock *</span></label>
+            <input type="number" class="input input-bordered w-full" formControlName="stock"
+                   [class.input-error]="productForm.get('stock')?.invalid && productForm.get('stock')?.touched" />
+            @if (productForm.get('stock')?.hasError('min') && productForm.get('stock')?.touched) {
+              <p class="text-error text-sm mt-1">Stock cannot be negative.</p>
+            }
+          </div>
+        </div>
+
+        <div>
+          <label class="label"><span class="label-text font-semibold">Category *</span></label>
+          <select class="select select-bordered w-full" formControlName="categoryId"
+                  [class.select-error]="productForm.get('categoryId')?.invalid && productForm.get('categoryId')?.touched">
+            <option value="">Select category</option>
+            @for (cat of categories(); track cat.id) {
+              <option [value]="cat.id">{{ cat.name }}</option>
+            }
+          </select>
+          @if (productForm.get('categoryId')?.hasError('required') && productForm.get('categoryId')?.touched) {
+            <p class="text-error text-sm mt-1">Category is required.</p>
+          }
+        </div>
+
+        <div>
+          <label class="label"><span class="label-text font-semibold">Image URL</span></label>
+          <input type="text" class="input input-bordered w-full" formControlName="imageUrl" />
+        </div>
+
+        <div class="form-control">
+          <label class="label cursor-pointer justify-start gap-4">
+            <input type="checkbox" class="toggle toggle-primary" formControlName="isAvailable" />
+            <span class="label-text font-semibold">Available for purchase</span>
+          </label>
+        </div>
+      </form>
+
+      <div class="modal-action">
+        <button class="btn btn-ghost" (click)="closeModal()">Cancel</button>
+        <button class="btn btn-primary font-bold" (click)="submitProduct()"
+                [disabled]="productForm.invalid">
+          {{ editingProduct() ? 'Save Changes' : 'Create Product' }}
+        </button>
+      </div>
+    </div>
+    <div class="modal-backdrop" (click)="closeModal()"></div>
+  </div>
+}
+
+<!-- Delete Confirmation Modal -->
+@if (showDeleteModal()) {
+  <div class="modal modal-open">
+    <div class="modal-box">
+      <h3 class="text-2xl font-extrabold tracking-wide">DELETE PRODUCT</h3>
+      <p class="mt-3 opacity-80">Are you sure you want to delete this product? This action cannot be undone.</p>
+      <div class="modal-action">
+        <button class="btn btn-ghost" (click)="showDeleteModal.set(false)">Cancel</button>
+        <button class="btn btn-error font-bold" (click)="confirmDelete()">Delete</button>
+      </div>
+    </div>
+    <div class="modal-backdrop" (click)="showDeleteModal.set(false)"></div>
+  </div>
+}

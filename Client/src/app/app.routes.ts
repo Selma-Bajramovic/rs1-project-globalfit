@@ -17,6 +17,11 @@ export const routes: Routes = [
       import('../features/membership/membership').then((m) => m.MembershipComponent),
   },
   {
+    path: 'shop',
+    loadComponent: () =>
+      import('../features/shop/products/shop').then((m) => m.Shop),
+  },
+  {
     path: 'register',
     canActivate: [guestGuard],
     loadComponent: () =>
@@ -57,6 +62,12 @@ export const routes: Routes = [
     canActivate: [adminGuard],
     loadComponent: () =>
       import('../features/admin/admin').then((m) => m.Admin),
+  },
+  {
+    path: 'admin/products',
+    canActivate: [adminGuard],
+    loadComponent: () =>
+      import('../features/shop/admin/admin-products').then((m) => m.AdminProducts),
   },
   { path: 'server-error', component: ServerError },
   { path: '**', component: NotFound },
