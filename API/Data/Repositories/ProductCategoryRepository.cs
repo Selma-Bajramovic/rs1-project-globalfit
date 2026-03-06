@@ -45,6 +45,7 @@ public class ProductCategoryRepository(AppDbContext context) : IProductCategoryR
     public async Task DeleteCategoryAsync(ProductCategory category)
     {
         context.ProductCategories.Remove(category);
+        await Task.CompletedTask;
     }
 
     public async Task<bool> SaveAllAsync()

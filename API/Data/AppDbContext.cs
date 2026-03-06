@@ -14,6 +14,7 @@ public class AppDbContext(DbContextOptions options) : IdentityDbContext<AppUser>
     public DbSet<ProductCategory> ProductCategories { get; set; }
     public DbSet<Order> Orders { get; set; }
     public DbSet<OrderItem> OrderItems { get; set; }
+    public DbSet<Favorite> Favorites { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -113,6 +114,20 @@ public class AppDbContext(DbContextOptions options) : IdentityDbContext<AppUser>
              .WithMany()
              .HasForeignKey(x => x.ProductId)
              .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // Favorite configuration
+        modelBuilder.Entity<Favorite>(e =>
+        {
+            e.HasOne(x => x.User)
+             .WithMany()
+             .HasForeignKey(x => x.AppUserId)
+             .OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Product)
+             .WithMany()
+             .HasForeignKey(x => x.ProductId)
+             .OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => new { x.AppUserId, x.ProductId }).IsUnique();
         });
     }
 }

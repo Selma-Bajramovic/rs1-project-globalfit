@@ -1,0 +1,62 @@
+<div class="mx-auto max-w-4xl px-4 pt-12 pb-8">
+
+  <h1 class="text-4xl font-extrabold tracking-wide mb-8">
+    MY <span class="text-primary">FAVOURITES</span>
+  </h1>
+
+  @if (isLoading()) {
+    <div class="flex justify-center py-20">
+      <span class="loading loading-spinner loading-lg text-primary"></span>
+    </div>
+  }
+
+  @if (!isLoading() && favorites().length === 0) {
+    <div class="text-center py-20">
+      <p class="text-xl font-bold opacity-60">No saved favourites yet.</p>
+      <a routerLink="/shop" class="btn btn-primary mt-6 font-bold">Browse Shop</a>
+    </div>
+  }
+
+  @if (!isLoading() && favorites().length > 0) {
+    <div class="flex flex-col gap-4">
+      @for (fav of favorites(); track fav.id) {
+        <div class="flex items-center gap-4 rounded-2xl border border-base-300 bg-base-100 p-4">
+
+          <!-- Image -->
+          @if (fav.productImageUrl) {
+            <img [src]="fav.productImageUrl" [alt]="fav.productName"
+                 class="h-20 w-20 rounded-xl object-cover flex-shrink-0" />
+          } @else {
+            <div class="h-20 w-20 rounded-xl bg-base-200 flex items-center justify-center opacity-50 flex-shrink-0 text-xs">
+              No image
+            </div>
+          }
+
+          <!-- Info -->
+          <div class="flex-1">
+            <a [routerLink]="['/shop', fav.productId]"
+               class="font-extrabold tracking-wide hover:text-primary transition-colors">
+              {{ fav.productName }}
+            </a>
+            <p class="text-sm opacity-60 mt-0.5">{{ fav.categoryName }}</p>
+            <p class="text-primary font-bold mt-1">{{ fav.productPrice | kmCurrency }}</p>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex flex-col gap-2 items-end">
+            <button class="btn btn-primary btn-sm font-bold"
+                    (click)="addToCart(fav)">
+              Add to Cart
+            </button>
+            <button class="btn btn-ghost btn-sm text-error"
+                    (click)="removeFromFavorites(fav.productId)">
+              Remove
+            </button>
+          </div>
+
+        </div>
+      }
+    </div>
+  }
+
+</div>

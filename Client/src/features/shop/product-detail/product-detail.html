@@ -1,0 +1,116 @@
+<div class="mx-auto max-w-5xl px-4 pt-12 pb-16">
+
+  <a routerLink="/shop" class="btn btn-ghost btn-sm mb-8 gap-2 pl-0">
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+         stroke-width="2" stroke="currentColor" class="size-4">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/>
+    </svg>
+    Back to Shop
+  </a>
+
+  @if (isLoading()) {
+    <div class="flex justify-center py-32">
+      <span class="loading loading-spinner loading-lg text-primary"></span>
+    </div>
+  }
+
+  @if (!isLoading() && product()) {
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+
+      <!-- Image + Zoom -->
+      <div class="relative">
+        @if (product()!.imageUrl) {
+          <img [src]="product()!.imageUrl" [alt]="product()!.name"
+               class="w-full rounded-2xl object-cover aspect-square border border-base-300 cursor-zoom-in"
+               (click)="zoomOpen.set(true)" />
+          <span class="absolute bottom-3 right-3 bg-black/50 text-white text-xs px-2 py-1 rounded-lg pointer-events-none">
+            🔍 Click to zoom
+          </span>
+        } @else {
+          <div class="w-full aspect-square rounded-2xl bg-base-200 flex items-center justify-center opacity-50">
+            No image
+          </div>
+        }
+      </div>
+
+      <!-- Info -->
+      <div class="flex flex-col justify-center gap-4">
+
+        <div class="flex items-center justify-between">
+          <span class="badge badge-outline w-fit">{{ product()!.categoryName }}</span>
+
+          <!-- Favorite dugme -->
+          <button (click)="toggleFavorite()"
+                  class="btn btn-ghost btn-sm gap-1"
+                  [class.text-error]="isFavorite()">
+            @if (isFavorite()) {
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-6">
+                <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 0 1-.383-.218 25.18 25.18 0 0 1-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0 1 12 5.052 5.5 5.5 0 0 1 16.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 0 1-4.244 3.17 15.247 15.247 0 0 1-.383.219l-.022.012-.007.004-.003.001a.752.752 0 0 1-.704 0l-.003-.001Z" />
+              </svg>
+            } @else {
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                   stroke-width="1.5" stroke="currentColor" class="size-6">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
+              </svg>
+            }
+            {{ isFavorite() ? 'Saved' : 'Save' }}
+          </button>
+        </div>
+
+        <h1 class="text-4xl font-extrabold tracking-wide leading-tight">
+          {{ product()!.name }}
+        </h1>
+
+        <p class="opacity-70 leading-relaxed">{{ product()!.description }}</p>
+
+        <div class="text-3xl font-extrabold text-primary mt-2">
+          {{ product()!.price | kmCurrency }}
+        </div>
+
+        @if (product()!.isAvailable && product()!.stock > 0) {
+          <p class="text-sm text-success font-semibold">
+            ✓ In stock ({{ product()!.stock }} available)
+          </p>
+        } @else {
+          <p class="text-sm text-error font-semibold">✗ Out of stock</p>
+        }
+
+        @if (product()!.isAvailable && product()!.stock > 0) {
+          <div class="flex items-center gap-4 mt-4">
+            <div class="flex items-center border border-base-300 rounded-xl overflow-hidden">
+              <button class="btn btn-ghost btn-sm rounded-none px-4" (click)="decrement()">−</button>
+              <span class="px-4 font-bold text-lg">{{ quantity() }}</span>
+              <button class="btn btn-ghost btn-sm rounded-none px-4" (click)="increment()">+</button>
+            </div>
+            <button class="btn btn-primary flex-1 font-bold text-base" (click)="handleAddToCart()">
+              Add to Cart
+            </button>
+          </div>
+        } @else {
+          <button class="btn btn-disabled w-full mt-4" disabled>Out of Stock</button>
+        }
+
+        @if (!accountService.currentUser()) {
+          <p class="text-sm opacity-60 mt-2">
+            <a routerLink="/login" class="text-primary underline">Login</a> or
+            <a routerLink="/register" class="text-primary underline">register</a>
+            to add items to your cart.
+          </p>
+        }
+      </div>
+    </div>
+  }
+</div>
+
+<!-- Zoom Modal -->
+@if (zoomOpen()) {
+  <div class="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
+       (click)="zoomOpen.set(false)">
+    <div class="relative max-w-3xl w-full" (click)="$event.stopPropagation()">
+      <img [src]="product()!.imageUrl" [alt]="product()!.name"
+           class="w-full rounded-2xl object-contain max-h-[80vh]" />
+      <button class="absolute top-3 right-3 btn btn-circle btn-sm bg-black/50 border-0 text-white"
+              (click)="zoomOpen.set(false)">✕</button>
+    </div>
+  </div>
+}

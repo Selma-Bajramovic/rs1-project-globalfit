@@ -22,6 +22,11 @@ export const routes: Routes = [
       import('../features/shop/shop/shop').then((m) => m.Shop),
   },
   {
+    path: 'shop/:id',
+    loadComponent: () =>
+      import('../features/shop/product-detail/product-detail').then((m) => m.ProductDetail),
+  },
+  {
     path: 'register',
     canActivate: [guestGuard],
     loadComponent: () =>
@@ -64,6 +69,11 @@ export const routes: Routes = [
         path: 'checkout',
         loadComponent: () =>
           import('../features/shop/checkout/checkout').then((m) => m.Checkout),
+      },
+      {
+        path: 'favorites',
+        loadComponent: () =>
+          import('../features/shop/favorites/favorites').then((m) => m.Favorites),
       },
     ],
   },

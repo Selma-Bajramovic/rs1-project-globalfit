@@ -89,6 +89,7 @@ public class ProductRepository(AppDbContext context) : IProductRepository
     public async Task DeleteProductAsync(Product product)
     {
         context.Products.Remove(product);
+        await Task.CompletedTask;
     }
 
     public async Task<bool> SaveAllAsync()

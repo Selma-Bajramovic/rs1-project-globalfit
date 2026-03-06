@@ -83,9 +83,10 @@
           <div class="card-body p-4">
             <span class="badge badge-outline badge-sm">{{ product.categoryName }}</span>
 
-            <h3 class="font-extrabold tracking-wide mt-1 leading-tight">
+            <a [routerLink]="['/shop', product.id]"
+               class="font-extrabold tracking-wide mt-1 leading-tight hover:text-primary transition-colors">
               {{ product.name }}
-            </h3>
+            </a>
 
             <p class="text-sm opacity-60 line-clamp-2 mt-1">
               {{ product.description }}
