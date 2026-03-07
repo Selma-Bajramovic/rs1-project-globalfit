@@ -39,7 +39,6 @@
         <div class="flex items-center justify-between">
           <span class="badge badge-outline w-fit">{{ product()!.categoryName }}</span>
 
-          <!-- Favorite dugme -->
           <button (click)="toggleFavorite()"
                   class="btn btn-ghost btn-sm gap-1"
                   [class.text-error]="isFavorite()">
@@ -63,14 +62,24 @@
 
         <p class="opacity-70 leading-relaxed">{{ product()!.description }}</p>
 
+        <!-- Average rating -->
+        @if (reviews().length > 0) {
+          <div class="flex items-center gap-2">
+            <div class="flex">
+              @for (star of stars; track star) {
+                <span [class]="star <= averageRating ? 'text-warning' : 'text-base-300'" class="text-xl">★</span>
+              }
+            </div>
+            <span class="text-sm opacity-60">{{ averageRating | number:'1.1-1' }} ({{ reviews().length }} reviews)</span>
+          </div>
+        }
+
         <div class="text-3xl font-extrabold text-primary mt-2">
           {{ product()!.price | kmCurrency }}
         </div>
 
         @if (product()!.isAvailable && product()!.stock > 0) {
-          <p class="text-sm text-success font-semibold">
-            ✓ In stock ({{ product()!.stock }} available)
-          </p>
+          <p class="text-sm text-success font-semibold">✓ In stock ({{ product()!.stock }} available)</p>
         } @else {
           <p class="text-sm text-error font-semibold">✗ Out of stock</p>
         }
@@ -98,12 +107,10 @@
           </p>
         }
 
-        <!-- ── SOCIAL SHARING ──────────────────────────── -->
+        <!-- Social Sharing -->
         <div class="mt-4 pt-4 border-t border-base-300">
           <p class="text-sm font-semibold opacity-60 mb-3">Share this product</p>
           <div class="flex gap-2">
-
-            <!-- Facebook -->
             <button (click)="shareOnFacebook()"
                     class="btn btn-sm gap-2 bg-[#1877F2] hover:bg-[#166fe5] text-white border-0">
               <svg class="size-4" fill="currentColor" viewBox="0 0 24 24">
@@ -111,8 +118,6 @@
               </svg>
               Facebook
             </button>
-
-            <!-- WhatsApp -->
             <button (click)="shareOnWhatsApp()"
                     class="btn btn-sm gap-2 bg-[#25D366] hover:bg-[#20bd5a] text-white border-0">
               <svg class="size-4" fill="currentColor" viewBox="0 0 24 24">
@@ -120,8 +125,6 @@
               </svg>
               WhatsApp
             </button>
-
-            <!-- Copy Link -->
             <button (click)="copyLink()"
                     class="btn btn-sm gap-2"
                     [class.btn-success]="linkCopied()"
@@ -140,12 +143,138 @@
                 Copy Link
               }
             </button>
-
           </div>
         </div>
 
       </div>
     </div>
+
+    <!-- ── REVIEWS SEKCIJA ─────────────────────────────────── -->
+    <div class="mt-16 border-t border-base-300 pt-10">
+      <h2 class="text-2xl font-extrabold tracking-wide mb-6">
+        REVIEWS
+        @if (reviews().length > 0) {
+          <span class="text-base font-normal opacity-60 ml-2">({{ reviews().length }})</span>
+        }
+      </h2>
+
+      <!-- Forma za novi review -->
+      @if (accountService.currentUser() && canReview() && !myReview()) {
+        <div class="card bg-base-200 rounded-2xl p-6 mb-8">
+          <h3 class="font-extrabold tracking-wide mb-4">WRITE A REVIEW</h3>
+          <form [formGroup]="reviewForm" class="flex flex-col gap-4">
+
+            <!-- Rating zvjezdice -->
+            <div>
+              <label class="label"><span class="label-text font-semibold">Rating *</span></label>
+              <div class="flex gap-1">
+                @for (star of stars; track star) {
+                  <button type="button"
+                          (click)="reviewForm.patchValue({ rating: star })"
+                          class="text-3xl transition-colors"
+                          [class]="star <= reviewForm.value.rating ? 'text-warning' : 'text-base-300'">
+                    ★
+                  </button>
+                }
+              </div>
+            </div>
+
+            <!-- Komentar -->
+            <div>
+              <label class="label"><span class="label-text font-semibold">Comment *</span></label>
+              <textarea class="textarea textarea-bordered w-full" formControlName="comment"
+                        rows="3" placeholder="Share your experience with this product..."></textarea>
+              @if (reviewForm.get('comment')?.hasError('required') && reviewForm.get('comment')?.touched) {
+                <p class="text-error text-sm mt-1">Comment is required.</p>
+              }
+              @if (reviewForm.get('comment')?.hasError('minlength') && reviewForm.get('comment')?.touched) {
+                <p class="text-error text-sm mt-1">Comment must be at least 3 characters.</p>
+              }
+            </div>
+
+            <div class="flex justify-end">
+              <button type="button" class="btn btn-primary font-bold"
+                      (click)="submitReview()"
+                      [disabled]="reviewForm.invalid || isSubmittingReview()">
+                @if (isSubmittingReview()) {
+                  <span class="loading loading-spinner loading-sm"></span>
+                } @else {
+                  Submit Review
+                }
+              </button>
+            </div>
+          </form>
+        </div>
+      }
+
+      <!-- Poruka ako nije kupio -->
+      @if (accountService.currentUser() && !canReview() && !myReview()) {
+        <div class="alert alert-info mb-6 rounded-2xl">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+               class="size-5 stroke-current shrink-0">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          <span>Purchase this product to leave a review.</span>
+        </div>
+      }
+
+      <!-- Moj review -->
+      @if (myReview()) {
+        <div class="card bg-primary/5 border border-primary/20 rounded-2xl p-5 mb-6">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="font-bold text-sm text-primary mb-1">Your Review</p>
+              <div class="flex mb-2">
+                @for (star of stars; track star) {
+                  <span [class]="star <= myReview()!.rating ? 'text-warning' : 'text-base-300'" class="text-lg">★</span>
+                }
+              </div>
+              <p class="opacity-80">{{ myReview()!.comment }}</p>
+              <p class="text-xs opacity-50 mt-2">{{ myReview()!.createdAtUtc | date:'mediumDate' }}</p>
+            </div>
+            <button class="btn btn-ghost btn-sm text-error" (click)="deleteReview()">Delete</button>
+          </div>
+        </div>
+      }
+
+      <!-- Lista reviews -->
+      @if (reviews().length === 0) {
+        <div class="text-center py-12 opacity-50">
+          <p class="text-lg">No reviews yet. Be the first to review this product!</p>
+        </div>
+      } @else {
+        <div class="flex flex-col gap-4">
+          @for (review of reviews(); track review.id) {
+            @if (!myReview() || review.id !== myReview()!.id) {
+              <div class="card bg-base-100 border border-base-300 rounded-2xl p-5">
+                <div class="flex items-center gap-3 mb-3">
+                  @if (review.userImageUrl) {
+                    <img [src]="review.userImageUrl" [alt]="review.userDisplayName"
+                         class="size-10 rounded-full object-cover" />
+                  } @else {
+                    <div class="size-10 rounded-full bg-primary/20 flex items-center justify-center font-bold text-primary">
+                      {{ review.userDisplayName.charAt(0).toUpperCase() }}
+                    </div>
+                  }
+                  <div>
+                    <p class="font-bold">{{ review.userDisplayName }}</p>
+                    <p class="text-xs opacity-50">{{ review.createdAtUtc | date:'mediumDate' }}</p>
+                  </div>
+                  <div class="flex ml-auto">
+                    @for (star of stars; track star) {
+                      <span [class]="star <= review.rating ? 'text-warning' : 'text-base-300'" class="text-lg">★</span>
+                    }
+                  </div>
+                </div>
+                <p class="opacity-80 leading-relaxed">{{ review.comment }}</p>
+              </div>
+            }
+          }
+        </div>
+      }
+    </div>
+
   }
 </div>
 

@@ -15,6 +15,7 @@ public class AppDbContext(DbContextOptions options) : IdentityDbContext<AppUser>
     public DbSet<Order> Orders { get; set; }
     public DbSet<OrderItem> OrderItems { get; set; }
     public DbSet<Favorite> Favorites { get; set; }
+    public DbSet<Review> Reviews { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -128,6 +129,21 @@ public class AppDbContext(DbContextOptions options) : IdentityDbContext<AppUser>
              .HasForeignKey(x => x.ProductId)
              .OnDelete(DeleteBehavior.Cascade);
             e.HasIndex(x => new { x.AppUserId, x.ProductId }).IsUnique();
+        });
+
+        // Review configuration
+        modelBuilder.Entity<Review>(e =>
+        {
+            e.HasOne(x => x.User)
+             .WithMany()
+             .HasForeignKey(x => x.AppUserId)
+             .OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Product)
+             .WithMany()
+             .HasForeignKey(x => x.ProductId)
+             .OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => new { x.AppUserId, x.ProductId }).IsUnique();
+            e.Property(x => x.Rating);
         });
     }
 }
