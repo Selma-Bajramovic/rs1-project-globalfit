@@ -10,11 +10,10 @@
     </p>
   </div>
 
-  <!-- Filters -->
+  <!-- Filters — LiveFilter-->
   <div class="card bg-base-200 rounded-2xl p-6 mb-8" [formGroup]="filterForm">
     <div class="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
 
-      <!-- ← IZMJENA: search input umotan u div sa spinnerom -->
       <div class="relative">
         <input type="text" placeholder="Search by name"
                class="input input-bordered w-full pr-8"
@@ -50,25 +49,24 @@
       </select>
     </div>
 
-    <div class="mt-4 flex gap-3">
-      <button class="btn btn-primary font-bold" (click)="applyFilters()">Apply</button>
-      <button class="btn btn-ghost" (click)="resetFilters()">Reset</button>
+    <div class="mt-4 flex items-center gap-3">
+      <button class="btn btn-ghost btn-sm" (click)="resetFilters()">Reset filters</button>
+      @if (isLoading()) {
+        <span class="text-xs opacity-50">Filtering...</span>
+      }
     </div>
   </div>
 
-  <!-- Loading -->
   @if (isLoading()) {
     <div class="flex justify-center py-20">
       <span class="loading loading-spinner loading-lg text-primary"></span>
     </div>
   }
 
-  <!-- Products Grid -->
   @if (!isLoading()) {
     <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
       @for (product of products(); track product.id) {
         <div class="card bg-base-100 border border-base-300 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
-
           <figure class="px-4 pt-4">
             @if (product.imageUrl) {
               <img [src]="product.imageUrl" [alt]="product.name"
@@ -79,44 +77,29 @@
               </div>
             }
           </figure>
-
           <div class="card-body p-4">
             <span class="badge badge-outline badge-sm">{{ product.categoryName }}</span>
-
             <a [routerLink]="['/shop', product.id]"
                class="font-extrabold tracking-wide mt-1 leading-tight hover:text-primary transition-colors">
               {{ product.name }}
             </a>
-
-            <p class="text-sm opacity-60 line-clamp-2 mt-1">
-              {{ product.description }}
-            </p>
-
+            <p class="text-sm opacity-60 line-clamp-2 mt-1">{{ product.description }}</p>
             <div class="flex items-center justify-between mt-3">
-              <span class="text-xl font-extrabold text-primary">
-                {{ product.price | kmCurrency }}
-              </span>
-              <span class="text-xs opacity-50">
-                {{ product.stock }} in stock
-              </span>
+              <span class="text-xl font-extrabold text-primary">{{ product.price | kmCurrency }}</span>
+              <span class="text-xs opacity-50">{{ product.stock }} in stock</span>
             </div>
-
             <div class="mt-4">
               @if (product.isAvailable && product.stock > 0) {
-                <button class="btn btn-primary w-full font-bold"
-                        (click)="handleAddToCart(product)">
+                <button class="btn btn-primary w-full font-bold" (click)="handleAddToCart(product)">
                   Add to Cart
                 </button>
               } @else {
-                <button class="btn w-full btn-disabled" disabled>
-                  Out of Stock
-                </button>
+                <button class="btn w-full btn-disabled" disabled>Out of Stock</button>
               }
             </div>
           </div>
         </div>
       }
-
       @empty {
         <div class="col-span-4 text-center py-20 opacity-60">
           <p class="text-xl font-bold">No products found.</p>
@@ -125,7 +108,6 @@
       }
     </div>
 
-    <!-- Pagination -->
     @if (totalPages > 1) {
       <div class="mt-10 flex justify-center gap-2">
         @for (page of pages; track page) {
@@ -139,12 +121,9 @@
       </div>
     }
 
-    <!-- Not logged in banner -->
     @if (!accountService.currentUser()) {
       <div class="mt-10 rounded-2xl border border-primary/30 bg-primary/10 p-6 text-center">
-        <p class="text-lg font-extrabold tracking-wide">
-          WANT TO ORDER? JOIN GLOBALFIT TODAY!
-        </p>
+        <p class="text-lg font-extrabold tracking-wide">WANT TO ORDER? JOIN GLOBALFIT TODAY!</p>
         <p class="mt-2 opacity-70">Create an account or login to add products to your cart.</p>
         <div class="mt-4 flex justify-center gap-4">
           <a routerLink="/register" class="btn btn-primary font-bold">Register</a>

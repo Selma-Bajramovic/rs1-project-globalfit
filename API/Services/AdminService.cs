@@ -18,6 +18,7 @@ public class AdminService(UserManager<AppUser> userManager) : IAdminService
             userList.Add(new
             {
                 user.Id,
+                user.DisplayName,
                 user.Email,
                 Roles = roles.ToList()
             });

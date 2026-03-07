@@ -12,7 +12,7 @@ import { CartService } from '../../../core/services/cart.service';
 import { ProductDto, ProductParams } from '../../../models/product.dto';
 import { ProductCategoryDto } from '../../../models/product-category.dto';
 import { Pagination } from '../../../models/pagination';
-import {KmCurrencyPipe} from '../../../shared/pipes/km-currency.pipe';
+import { KmCurrencyPipe } from '../../../shared/pipes/km-currency.pipe';
 
 @Component({
   selector: 'app-shop',
@@ -52,9 +52,9 @@ export class Shop implements OnInit, OnDestroy {
     this.loadProducts();
     this.loadCategories();
 
-    this.filterForm.get('name')!.valueChanges.pipe(
+    this.filterForm.valueChanges.pipe(
       debounceTime(400),
-      distinctUntilChanged(),
+      distinctUntilChanged((a, b) => JSON.stringify(a) === JSON.stringify(b)),
       takeUntil(this.destroy$)
     ).subscribe(() => {
       this.productParams.pageNumber = 1;
@@ -119,17 +119,9 @@ export class Shop implements OnInit, OnDestroy {
     this.toast.success(`${product.name} added to cart!`);
   }
 
-  get totalPages() {
-    return this.pagination()?.totalPages ?? 0;
-  }
-
-  get currentPage() {
-    return this.pagination()?.currentPage ?? 1;
-  }
-
-  get pages() {
-    return Array.from({ length: this.totalPages }, (_, i) => i + 1);
-  }
+  get totalPages() { return this.pagination()?.totalPages ?? 0; }
+  get currentPage() { return this.pagination()?.currentPage ?? 1; }
+  get pages() { return Array.from({ length: this.totalPages }, (_, i) => i + 1); }
 
   ngOnDestroy() {
     this.destroy$.next();
