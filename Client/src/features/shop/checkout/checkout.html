@@ -5,15 +5,21 @@
 
   <div class="card-body w-full">
 
-    <!-- Steps -->
     <ul class="steps mb-6">
       <li class="step step-primary">Delivery Info</li>
       <li class="step" [class.step-primary]="currentStep() === 2">Order Summary</li>
     </ul>
 
-    <!-- Step 1 - Delivery Info -->
     @if (currentStep() === 1) {
       <form [formGroup]="deliveryForm" class="flex flex-col gap-4 w-full">
+
+        @if (autoSaved()) {
+          <div class="flex items-center justify-between rounded-xl bg-success/10 border border-success/30 px-4 py-2">
+            <p class="text-sm text-success font-semibold">✓ Changes saved automatically</p>
+            <button type="button" class="text-xs opacity-60 hover:opacity-100 underline"
+                    (click)="clearSavedForm()">Clear</button>
+          </div>
+        }
 
         <div>
           <label class="label"><span class="label-text font-semibold">Full Name *</span></label>
@@ -67,11 +73,9 @@
       </form>
     }
 
-    <!-- Step 2 - Order Summary -->
     @if (currentStep() === 2) {
       <div class="flex flex-col gap-4">
 
-        <!-- Delivery details recap -->
         <div class="rounded-2xl border border-base-300 bg-base-200 p-4">
           <h3 class="font-extrabold tracking-wide mb-3">DELIVERY DETAILS</h3>
           <p><span class="opacity-60">Name:</span> <span class="font-semibold">{{ deliveryForm.value.fullName }}</span></p>
@@ -82,7 +86,6 @@
           }
         </div>
 
-        <!-- Order items -->
         <div class="rounded-2xl border border-base-300 bg-base-100 p-4">
           <h3 class="font-extrabold tracking-wide mb-3">ORDER ITEMS</h3>
           <div class="flex flex-col gap-2">
@@ -92,17 +95,16 @@
                   <p class="font-semibold">{{ item.product.name }}</p>
                   <p class="text-sm opacity-60">{{ item.product.price | kmCurrency }} × {{ item.quantity }}</p>
                 </div>
-                <p class="font-bold">{{ item.product.price * item.quantity | kmCurrency }} </p>
+                <p class="font-bold">{{ item.product.price * item.quantity | kmCurrency }}</p>
               </div>
             }
           </div>
         </div>
 
-        <!-- Price summary -->
         <div class="rounded-2xl border border-base-300 bg-base-200 p-4">
           <div class="flex justify-between mb-2">
             <span class="opacity-70">Subtotal</span>
-            <span class="font-bold">{{ cartService.subtotal() | kmCurrency }} </span>
+            <span class="font-bold">{{ cartService.subtotal() | kmCurrency }}</span>
           </div>
           <div class="flex justify-between mb-2">
             <span class="opacity-70">Delivery</span>
@@ -117,11 +119,10 @@
           <div class="divider my-1"></div>
           <div class="flex justify-between">
             <span class="font-extrabold text-lg">Total</span>
-            <span class="font-extrabold text-lg text-primary">{{ cartService.total() | kmCurrency }} </span>
+            <span class="font-extrabold text-lg text-primary">{{ cartService.total() | kmCurrency }}</span>
           </div>
         </div>
 
-        <!-- Payment method -->
         <div class="rounded-2xl border border-primary/30 bg-primary/10 p-4">
           <p class="font-extrabold tracking-wide">PAYMENT METHOD</p>
           <p class="mt-1 opacity-80">💵 Cash on Delivery — pay when your order arrives.</p>
