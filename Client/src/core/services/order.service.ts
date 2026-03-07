@@ -3,22 +3,32 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 import { OrderDto, CreateOrderDto } from '../../models/order.dto';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class OrderService {
   private http = inject(HttpClient);
-  private baseUrl = environment.apiUrl;
+  private base = `${environment.apiUrl}/orders`;
 
   createOrder(dto: CreateOrderDto) {
-    return this.http.post<OrderDto>(`${this.baseUrl}/orders`, dto);
+    return this.http.post<OrderDto>(this.base, dto);
   }
 
   getMyOrders() {
-    return this.http.get<OrderDto[]>(`${this.baseUrl}/orders`);
+    return this.http.get<OrderDto[]>(this.base);
   }
 
   getOrderById(id: number) {
-    return this.http.get<OrderDto>(`${this.baseUrl}/orders/${id}`);
+    return this.http.get<OrderDto>(`${this.base}/${id}`);
+  }
+
+  cancelOrder(id: number) {
+    return this.http.patch(`${this.base}/${id}/cancel`, {});
+  }
+
+  getAllOrders() {
+    return this.http.get<OrderDto[]>(`${this.base}/all`);
+  }
+
+  adminCancelOrder(id: number) {
+    return this.http.patch(`${this.base}/${id}/admin-cancel`, {});
   }
 }

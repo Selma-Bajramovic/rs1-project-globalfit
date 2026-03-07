@@ -1,64 +1,136 @@
-<div class="p-8 max-w-4xl mx-auto flex flex-col gap-6">
+<div class="p-6 max-w-5xl mx-auto flex flex-col gap-8">
 
   <!-- Pozdrav -->
-  <div>
-    <h1 class="text-3xl font-bold">
-      Welcome back, {{ accountService.currentUser()?.displayName }}! 👋
-    </h1>
-    <p class="text-base-content/60 mt-1">Here's your overview.</p>
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-4xl font-extrabold tracking-wide">
+        Hey, <span class="text-primary">{{ accountService.currentUser()?.displayName }}</span> 👋
+      </h1>
+      <p class="opacity-60 mt-1">Welcome back to your GlobalFit dashboard.</p>
+    </div>
+  </div>
+
+  <!-- Quick Stats -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div class="card bg-primary text-primary-content rounded-2xl p-5">
+      <p class="text-xs font-extrabold tracking-widest opacity-70 mb-1">TOTAL ORDERS</p>
+      <p class="text-4xl font-extrabold">{{ recentOrders().length }}</p>
+      <a routerLink="/my-orders" class="text-xs underline opacity-70 mt-2 block">View all →</a>
+    </div>
+    <div class="card bg-base-100 border border-base-300 rounded-2xl p-5">
+      <p class="text-xs font-extrabold tracking-widest opacity-50 mb-1">ACTIVE TRAINING</p>
+      @if (loading()) {
+        <span class="loading loading-spinner loading-sm"></span>
+      } @else {
+        <p class="text-4xl font-extrabold">{{ nextReservation() ? '1' : '0' }}</p>
+      }
+      <a routerLink="/my-reservations" class="text-xs underline opacity-50 mt-2 block">View all →</a>
+    </div>
+    <div class="card bg-base-100 border border-base-300 rounded-2xl p-5">
+      <p class="text-xs font-extrabold tracking-widest opacity-50 mb-1">FAVOURITES</p>
+      <p class="text-4xl font-extrabold">—</p>
+      <a routerLink="/favorites" class="text-xs underline opacity-50 mt-2 block">View all →</a>
+    </div>
+    <div class="card bg-base-100 border border-base-300 rounded-2xl p-5">
+      <p class="text-xs font-extrabold tracking-widest opacity-50 mb-1">MEMBERSHIP</p>
+      <p class="text-sm font-bold opacity-60 mt-2">Inactive</p>
+      <a routerLink="/membership" class="text-xs underline opacity-50 mt-2 block">Activate →</a>
+    </div>
   </div>
 
   <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-    <!-- Membership kartica -->
-    <div class="card bg-base-100 shadow-md rounded-2xl p-6 flex flex-col gap-3">
-      <div class="flex items-center gap-2 text-lg font-semibold">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-          stroke-width="1.5" stroke="currentColor" class="w-6 h-6 text-primary">
-          <path stroke-linecap="round" stroke-linejoin="round"
-            d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z" />
-        </svg>
-        Membership
-      </div>
-      <div class="text-base-content/60 text-sm">
-        No active membership. Visit us or contact admin to activate your plan.
-      </div>
-      <button (click)="goTo('/membership')" class="btn btn-outline btn-sm w-fit mt-auto">
-        View plans
-      </button>
-    </div>
-
-    <!-- Sljedeća rezervacija -->
-    <div class="card bg-base-100 shadow-md rounded-2xl p-6 flex flex-col gap-3">
-      <div class="flex items-center gap-2 text-lg font-semibold">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-          stroke-width="1.5" stroke="currentColor" class="w-6 h-6 text-primary">
-          <path stroke-linecap="round" stroke-linejoin="round"
-            d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
-        </svg>
-        Next Training
+    <!-- Next Training -->
+    <div class="card bg-base-100 border border-base-300 rounded-2xl p-6 flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <p class="font-extrabold tracking-wide">NEXT TRAINING</p>
+        <a routerLink="/training" class="btn btn-primary btn-xs font-bold">Book</a>
       </div>
 
       @if (loading()) {
         <span class="loading loading-spinner loading-sm text-primary"></span>
       } @else if (nextReservation(); as r) {
-        <div class="flex flex-col gap-1 text-sm">
-          <span class="font-semibold text-base">{{ r.trainerName }}</span>
-          <span class="text-base-content/60">{{ r.date | localDate }} · {{ r.startTime }} – {{ r.endTime }}</span>
+        <div class="flex items-center gap-4">
+          <div class="bg-primary/10 rounded-xl p-3 text-primary">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                 stroke-width="1.5" stroke="currentColor" class="size-8">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
+            </svg>
+          </div>
+          <div>
+            <p class="font-extrabold text-lg">{{ r.trainerName }}</p>
+            <p class="text-sm opacity-60">{{ r.date | localDate }} · {{ r.startTime }} – {{ r.endTime }}</p>
+          </div>
         </div>
       } @else {
-        <div class="text-base-content/60 text-sm">No upcoming reservations.</div>
+        <div class="flex flex-col items-center py-4 opacity-50 gap-2">
+          <p class="text-sm">No upcoming sessions.</p>
+          <a routerLink="/training" class="btn btn-outline btn-xs">Book a session</a>
+        </div>
       }
 
-      <div class="flex gap-2 mt-auto">
-        <button (click)="goTo('/training')" class="btn btn-primary btn-sm">
-          Book training
-        </button>
-        <button (click)="goTo('/my-reservations')" class="btn btn-outline btn-sm">
-          View all
-        </button>
+      <a routerLink="/my-reservations" class="btn btn-ghost btn-sm mt-auto">View all reservations →</a>
+    </div>
+
+    <!-- Membership -->
+    <div class="card bg-base-100 border border-base-300 rounded-2xl p-6 flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <p class="font-extrabold tracking-wide">MEMBERSHIP</p>
+        <span class="badge badge-error badge-sm">Inactive</span>
       </div>
+      <div class="flex items-center gap-4">
+        <div class="bg-base-200 rounded-xl p-3 opacity-50">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+               stroke-width="1.5" stroke="currentColor" class="size-8">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z" />
+          </svg>
+        </div>
+        <p class="text-sm opacity-60">No active membership. Visit us or contact admin to activate your plan.</p>
+      </div>
+      <a routerLink="/membership" class="btn btn-outline btn-sm mt-auto">View plans →</a>
     </div>
 
   </div>
+
+  <!-- Recent Orders -->
+  <div class="card bg-base-100 border border-base-300 rounded-2xl p-6">
+    <div class="flex items-center justify-between mb-5">
+      <p class="font-extrabold tracking-wide text-lg">RECENT ORDERS</p>
+      <a routerLink="/my-orders" class="btn btn-ghost btn-sm">View all →</a>
+    </div>
+
+    @if (ordersLoading()) {
+      <div class="flex justify-center py-8">
+        <span class="loading loading-spinner loading-md text-primary"></span>
+      </div>
+    } @else if (recentOrders().length === 0) {
+      <div class="flex flex-col items-center py-8 opacity-50 gap-2">
+        <p>No orders yet.</p>
+        <a routerLink="/shop" class="btn btn-primary btn-xs">Browse Shop</a>
+      </div>
+    } @else {
+      <div class="flex flex-col gap-3">
+        @for (order of recentOrders(); track order.id) {
+          <div class="flex items-center justify-between py-3 border-b border-base-200 last:border-0">
+            <div class="flex items-center gap-3">
+              <div>
+                <p class="font-bold">#{{ order.id }}</p>
+                <p class="text-xs opacity-50">{{ order.createdAtUtc | date:'dd MMM yyyy' }}</p>
+              </div>
+              <span class="badge {{ getStatusClass(order.status) }} badge-sm font-semibold">
+                {{ order.status }}
+              </span>
+            </div>
+            <div class="flex items-center gap-3">
+              <p class="font-extrabold text-primary">{{ order.totalAmount | kmCurrency }}</p>
+              <a routerLink="/my-orders" class="btn btn-ghost btn-xs">Details</a>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
 </div>

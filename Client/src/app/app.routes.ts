@@ -75,6 +75,11 @@ export const routes: Routes = [
         loadComponent: () =>
           import('../features/shop/favorites/favorites').then((m) => m.Favorites),
       },
+      {
+        path: 'my-orders',
+        loadComponent: () =>
+          import('../features/orders//my-orders/my-orders').then((m) => m.MyOrders),
+      },
     ],
   },
   {
@@ -88,6 +93,12 @@ export const routes: Routes = [
     canActivate: [adminGuard],
     loadComponent: () =>
       import('../features/shop/admin/admin-products').then((m) => m.AdminProducts),
+  },
+  {
+    path: 'admin/orders',
+    canActivate: [adminGuard],
+    loadComponent: () =>
+      import('../features/orders/admin-orders/admin-orders').then((m) => m.AdminOrders),
   },
   { path: 'server-error', component: ServerError },
   { path: '**', component: NotFound },

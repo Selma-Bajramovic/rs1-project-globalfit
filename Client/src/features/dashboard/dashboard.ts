@@ -1,8 +1,12 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { CommonModule } from '@angular/common';
 import { AccountService } from '../../core/services/account.service';
 import { TrainingReservationsService } from '../../core/services/training-reservations.service';
+import { OrderService } from '../../core/services/order.service';
+import { OrderDto } from '../../models/order.dto';
 import { LocalDatePipe } from '../../shared/pipes/local-date.pipe';
+import { KmCurrencyPipe } from '../../shared/pipes/km-currency.pipe';
 
 type MyReservation = {
   id: number;
@@ -15,16 +19,20 @@ type MyReservation = {
 
 @Component({
   selector: 'app-dashboard',
-  imports: [LocalDatePipe],
+  standalone: true,
+  imports: [CommonModule, RouterLink, LocalDatePipe, KmCurrencyPipe],
   templateUrl: './dashboard.html',
 })
 export class Dashboard implements OnInit {
   private router = inject(Router);
   protected accountService = inject(AccountService);
   private trainingReservationsService = inject(TrainingReservationsService);
+  private orderService = inject(OrderService);
 
   protected nextReservation = signal<MyReservation | null>(null);
+  protected recentOrders = signal<OrderDto[]>([]);
   protected loading = signal(true);
+  protected ordersLoading = signal(true);
 
   ngOnInit(): void {
     this.trainingReservationsService.getMyReservations().subscribe({
@@ -41,6 +49,25 @@ export class Dashboard implements OnInit {
       },
       error: () => this.loading.set(false)
     });
+
+    this.orderService.getMyOrders().subscribe({
+      next: orders => {
+        this.recentOrders.set(orders.slice(0, 3));
+        this.ordersLoading.set(false);
+      },
+      error: () => this.ordersLoading.set(false)
+    });
+  }
+
+  getStatusClass(status: string): string {
+    switch (status) {
+      case 'Pending': return 'badge-warning';
+      case 'Processing': return 'badge-info';
+      case 'Shipped': return 'badge-primary';
+      case 'Delivered': return 'badge-success';
+      case 'Cancelled': return 'badge-error';
+      default: return 'badge-ghost';
+    }
   }
 
   goTo(path: string): void {
