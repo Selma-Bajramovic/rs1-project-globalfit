@@ -14,30 +14,24 @@
   <!-- Filters -->
   <div class="card bg-base-200 rounded-2xl p-6 mb-8" [formGroup]="filterForm">
     <h2 class="text-lg font-extrabold tracking-wide mb-4">FILTERS</h2>
-
     <div class="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
       <input type="text" placeholder="Search by name" class="input input-bordered w-full"
              formControlName="name" />
-
       <select class="select select-bordered w-full" formControlName="categoryId">
         <option value="">All categories</option>
         @for (cat of categories(); track cat.id) {
           <option [value]="cat.id">{{ cat.name }}</option>
         }
       </select>
-
       <input type="number" placeholder="Min price" class="input input-bordered w-full"
              formControlName="minPrice" />
-
       <input type="number" placeholder="Max price" class="input input-bordered w-full"
              formControlName="maxPrice" />
-
       <select class="select select-bordered w-full" formControlName="isAvailable">
         <option value="">All</option>
         <option value="true">Available</option>
         <option value="false">Unavailable</option>
       </select>
-
       <select class="select select-bordered w-full" formControlName="sortBy">
         <option value="">Default</option>
         <option value="nameAsc">Name A-Z</option>
@@ -45,7 +39,6 @@
         <option value="priceDesc">Price ↓</option>
       </select>
     </div>
-
     <div class="mt-4 flex gap-3">
       <button class="btn btn-primary font-bold" (click)="applyFilters()">Apply Filters</button>
       <button class="btn btn-ghost" (click)="resetFilters()">Reset</button>
@@ -65,10 +58,47 @@
       <table class="table w-full">
         <thead class="bg-base-200">
         <tr>
-          <th class="font-extrabold tracking-wide">Product</th>
+          <!-- Sortable: Name -->
+          <th class="font-extrabold tracking-wide cursor-pointer select-none hover:text-primary"
+              (click)="sortBy('name')">
+            <div class="flex items-center gap-1">
+              Product
+              @if (sortColumn() === 'name') {
+                <span>{{ sortDirection() === 'asc' ? '↑' : '↓' }}</span>
+              } @else {
+                <span class="opacity-30">↕</span>
+              }
+            </div>
+          </th>
+
           <th class="font-extrabold tracking-wide">Category</th>
-          <th class="font-extrabold tracking-wide">Price</th>
-          <th class="font-extrabold tracking-wide">Stock</th>
+
+          <!-- Sortable: Price -->
+          <th class="font-extrabold tracking-wide cursor-pointer select-none hover:text-primary"
+              (click)="sortBy('price')">
+            <div class="flex items-center gap-1">
+              Price
+              @if (sortColumn() === 'price') {
+                <span>{{ sortDirection() === 'asc' ? '↑' : '↓' }}</span>
+              } @else {
+                <span class="opacity-30">↕</span>
+              }
+            </div>
+          </th>
+
+          <!-- Sortable: Stock -->
+          <th class="font-extrabold tracking-wide cursor-pointer select-none hover:text-primary"
+              (click)="sortBy('stock')">
+            <div class="flex items-center gap-1">
+              Stock
+              @if (sortColumn() === 'stock') {
+                <span>{{ sortDirection() === 'asc' ? '↑' : '↓' }}</span>
+              } @else {
+                <span class="opacity-30">↕</span>
+              }
+            </div>
+          </th>
+
           <th class="font-extrabold tracking-wide">Status</th>
           <th class="font-extrabold tracking-wide">Actions</th>
         </tr>
@@ -92,10 +122,8 @@
                   </div>
                 </div>
               </td>
-              <td>
-                <span class="badge badge-outline">{{ product.categoryName }}</span>
-              </td>
-              <td class="font-bold">{{ product.price | kmCurrency  }}</td>
+              <td><span class="badge badge-outline">{{ product.categoryName }}</span></td>
+              <td class="font-bold">{{ product.price | kmCurrency }}</td>
               <td>{{ product.stock }}</td>
               <td>
                 @if (product.isAvailable) {
@@ -144,7 +172,6 @@
       <h3 class="text-2xl font-extrabold tracking-wide mb-6">
         {{ editingProduct() ? 'EDIT PRODUCT' : 'ADD PRODUCT' }}
       </h3>
-
       <form [formGroup]="productForm" class="space-y-4">
         <div>
           <label class="label"><span class="label-text font-semibold">Name *</span></label>
@@ -154,12 +181,10 @@
             <p class="text-error text-sm mt-1">Name is required.</p>
           }
         </div>
-
         <div>
           <label class="label"><span class="label-text font-semibold">Description</span></label>
           <textarea class="textarea textarea-bordered w-full" formControlName="description" rows="3"></textarea>
         </div>
-
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="label"><span class="label-text font-semibold">Price (KM) *</span></label>
@@ -172,7 +197,6 @@
               <p class="text-error text-sm mt-1">Price must be greater than 0.</p>
             }
           </div>
-
           <div>
             <label class="label"><span class="label-text font-semibold">Stock *</span></label>
             <input type="number" class="input input-bordered w-full" formControlName="stock"
@@ -182,7 +206,6 @@
             }
           </div>
         </div>
-
         <div>
           <label class="label"><span class="label-text font-semibold">Category *</span></label>
           <select class="select select-bordered w-full" formControlName="categoryId"
@@ -196,12 +219,10 @@
             <p class="text-error text-sm mt-1">Category is required.</p>
           }
         </div>
-
         <div>
           <label class="label"><span class="label-text font-semibold">Image URL</span></label>
           <input type="text" class="input input-bordered w-full" formControlName="imageUrl" />
         </div>
-
         <div class="form-control">
           <label class="label cursor-pointer justify-start gap-4">
             <input type="checkbox" class="toggle toggle-primary" formControlName="isAvailable" />
@@ -209,7 +230,6 @@
           </label>
         </div>
       </form>
-
       <div class="modal-action">
         <button class="btn btn-ghost" (click)="closeModal()">Cancel</button>
         <button class="btn btn-primary font-bold" (click)="submitProduct()"

@@ -6,7 +6,7 @@ import { ProductDto, ProductParams } from '../../../models/product.dto';
 import { ProductCategoryDto } from '../../../models/product-category.dto';
 import { Pagination } from '../../../models/pagination';
 import { ToastService } from '../../../core/services/toast.service';
-import {KmCurrencyPipe} from '../../../shared/pipes/km-currency.pipe';
+import { KmCurrencyPipe } from '../../../shared/pipes/km-currency.pipe';
 
 @Component({
   selector: 'app-admin-products',
@@ -27,6 +27,8 @@ export class AdminProducts implements OnInit {
   showDeleteModal = signal(false);
   editingProduct = signal<ProductDto | null>(null);
   deletingProductId = signal<number | null>(null);
+  sortColumn = signal<string>('');
+  sortDirection = signal<'asc' | 'desc'>('asc');
 
   productParams: ProductParams = {
     pageNumber: 1,
@@ -95,7 +97,32 @@ export class AdminProducts implements OnInit {
 
   resetFilters() {
     this.filterForm.reset();
+    this.sortColumn.set('');
+    this.sortDirection.set('asc');
     this.productParams = { pageNumber: 1, pageSize: 8 };
+    this.loadProducts();
+  }
+
+  sortBy(column: string) {
+    if (this.sortColumn() === column) {
+      this.sortDirection.update(d => d === 'asc' ? 'desc' : 'asc');
+    } else {
+      this.sortColumn.set(column);
+      this.sortDirection.set('asc');
+    }
+
+    const dir = this.sortDirection();
+    const sortMap: Record<string, string> = {
+      name:  dir === 'asc' ? 'nameAsc'  : 'nameDesc',
+      price: dir === 'asc' ? 'priceAsc' : 'priceDesc',
+      stock: dir === 'asc' ? 'stockAsc' : 'stockDesc',
+    };
+
+    this.productParams = {
+      ...this.productParams,
+      pageNumber: 1,
+      sortBy: sortMap[column]
+    };
     this.loadProducts();
   }
 
