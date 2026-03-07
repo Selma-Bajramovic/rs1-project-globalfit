@@ -29,6 +29,7 @@ export class ProductDetail implements OnInit {
   quantity = signal(1);
   isFavorite = signal(false);
   zoomOpen = signal(false);
+  linkCopied = signal(false);
 
   ngOnInit() {
     const id = Number(this.route.snapshot.paramMap.get('id'));
@@ -45,6 +46,30 @@ export class ProductDetail implements OnInit {
       error: () => this.router.navigate(['/shop'])
     });
   }
+
+
+  get currentUrl(): string {
+    return window.location.href;
+  }
+
+  shareOnFacebook() {
+    const url = encodeURIComponent(this.currentUrl);
+    window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`, '_blank');
+  }
+
+  shareOnWhatsApp() {
+    const p = this.product();
+    const text = encodeURIComponent(`Check out ${p?.name} - ${this.currentUrl}`);
+    window.open(`https://wa.me/?text=${text}`, '_blank');
+  }
+
+  copyLink() {
+    navigator.clipboard.writeText(this.currentUrl).then(() => {
+      this.linkCopied.set(true);
+      setTimeout(() => this.linkCopied.set(false), 2000);
+    });
+  }
+
 
   toggleFavorite() {
     const p = this.product();
