@@ -1,28 +1,57 @@
-<!-- HERO -->
-<div
-  class="hero-section relative left-1/2 -translate-x-1/2 w-screen h-[80vh] flex flex-col justify-center items-center text-center text-white"
-  style="
-    background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('/membership-hero.jpg');
-    background-size: cover;
-    background-position: center;
-    margin-top: -28px;
-  "
->
-  <h5 class="tracking-[4px] font-light mb-2">GLOBALFIT</h5>
-  <h1 class="text-[48px] font-bold max-w-[900px]">
-    Your ultimate fitness companion
-  </h1>
-  <p class="mt-4 text-lg max-w-[600px] opacity-90">"{{ quote }}"</p>
-  <div class="flex gap-3 mt-8">
-    <button (click)="getStarted()" class="btn btn-primary btn-lg">
-      Get Started
-    </button>
-    @if (!accountService.currentUser()) {
-      <button routerLink="/login" class="btn btn-outline btn-lg text-white border-white hover:bg-white hover:text-black">
-        Already have an account ?
+<!-- HERO sa slideshow -->
+<div class="relative left-1/2 -translate-x-1/2 w-screen h-[80vh] flex flex-col justify-center items-center text-center text-white overflow-hidden"
+     style="margin-top: -28px;">
+
+  <!-- Slides u pozadini -->
+  @for (slide of slides; track $index) {
+    <div class="absolute inset-0 transition-opacity duration-1000"
+         [style.opacity]="currentSlide === $index ? '1' : '0'">
+      <div class="absolute inset-0"
+           [style]="'background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url(' + slide + '); background-size: cover; background-position: center;'">
+      </div>
+    </div>
+  }
+
+  <!-- Sadržaj preko slajdova -->
+  <div class="relative z-10 flex flex-col items-center px-4">
+    <h5 class="tracking-[4px] font-light mb-2">GLOBALFIT</h5>
+    <h1 class="text-[48px] font-bold max-w-[900px]">
+      Your ultimate fitness companion
+    </h1>
+    <p class="mt-4 text-lg max-w-[600px] opacity-90">"{{ quote }}"</p>
+    <div class="flex gap-3 mt-8">
+      <button (click)="getStarted()" class="btn btn-primary btn-lg">
+        Get Started
+      </button>
+      @if (!accountService.currentUser()) {
+        <button routerLink="/login" class="btn btn-outline btn-lg text-white border-white hover:bg-white hover:text-black">
+          Already have an account ?
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Prev / Next  -->
+  <button (click)="prevSlide()"
+          class="absolute left-4 z-10 btn btn-circle bg-black/30 hover:bg-black/50 border-0 text-white">
+    ❮
+  </button>
+  <button (click)="nextSlide()"
+          class="absolute right-4 z-10 btn btn-circle bg-black/30 hover:bg-black/50 border-0 text-white">
+    ❯
+  </button>
+
+  <!-- Dots indikatori -->
+  <div class="absolute bottom-6 z-10 flex gap-2">
+    @for (slide of slides; track $index) {
+      <button (click)="currentSlide = $index"
+              class="w-2.5 h-2.5 rounded-full transition-all"
+              [class.bg-white]="currentSlide === $index"
+              [class.bg-white/40]="currentSlide !== $index">
       </button>
     }
   </div>
+
 </div>
 
 <!-- MEMBERSHIP PLANS + BMI -->
@@ -74,12 +103,12 @@
         <div class="flex flex-col gap-1 basis-[150px]">
           <label class="text-[13px] font-semibold text-[#444]">Height (cm)</label>
           <input #heightInput type="number" placeholder="e.g. 180"
-            class="px-3 py-2 rounded-[10px] border border-[#d0d0d0] text-[14px] outline-none" />
+                 class="px-3 py-2 rounded-[10px] border border-[#d0d0d0] text-[14px] outline-none" />
         </div>
         <div class="flex flex-col gap-1 basis-[150px]">
           <label class="text-[13px] font-semibold text-[#444]">Weight (kg)</label>
           <input #weightInput type="number" placeholder="e.g. 75"
-            class="px-3 py-2 rounded-[10px] border border-[#d0d0d0] text-[14px] outline-none" />
+                 class="px-3 py-2 rounded-[10px] border border-[#d0d0d0] text-[14px] outline-none" />
         </div>
         <div class="flex flex-col gap-1 flex-1 min-w-[180px]">
           <label class="text-[13px] font-semibold text-[#444]">Result</label>

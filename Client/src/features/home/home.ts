@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AccountService } from '../../core/services/account.service';
@@ -18,11 +18,14 @@ interface MembershipPlan {
   imports: [CommonModule, RouterLink],
   templateUrl: './home.html',
 })
-export class Home implements OnInit {
+export class Home implements OnInit, OnDestroy {
   private router = inject(Router);
   protected accountService = inject(AccountService);
 
   quote = '';
+  currentSlide = 0;
+  slides = ['/slide1.jpg', '/slide2.jpg', '/slide3.jpg'];
+  private slideInterval: any;
 
   quotes: string[] = [
     "The best workout is the one you actually do.",
@@ -35,7 +38,7 @@ export class Home implements OnInit {
     "Sweat now, shine later.",
     "Health is an investment, not an expense.",
     "Future you will thank you for today's effort."
-];
+  ];
 
   membershipPlans: MembershipPlan[] = [
     {
@@ -68,6 +71,21 @@ export class Home implements OnInit {
 
   ngOnInit(): void {
     this.quote = this.quotes[Math.floor(Math.random() * this.quotes.length)];
+    this.startAutoplay();
+  }
+
+  startAutoplay() {
+    this.slideInterval = setInterval(() => {
+      this.currentSlide = (this.currentSlide + 1) % this.slides.length;
+    }, 4000);
+  }
+
+  nextSlide() {
+    this.currentSlide = (this.currentSlide + 1) % this.slides.length;
+  }
+
+  prevSlide() {
+    this.currentSlide = (this.currentSlide - 1 + this.slides.length) % this.slides.length;
   }
 
   calculateBMI(heightCmStr: string, weightKgStr: string): void {
@@ -97,5 +115,9 @@ export class Home implements OnInit {
     } else {
       this.router.navigateByUrl('/register');
     }
+  }
+
+  ngOnDestroy(): void {
+    clearInterval(this.slideInterval);
   }
 }
