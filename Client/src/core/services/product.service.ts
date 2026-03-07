@@ -27,9 +27,15 @@ export class ProductService {
 
     return this.http.get<ProductDto[]>(`${this.baseUrl}/products`, { params, observe: 'response' }).pipe(
       map(response => {
+        const raw = JSON.parse(response.headers.get('X-Pagination') ?? '{}');
         const result: PaginatedResult<ProductDto> = {
           items: response.body ?? [],
-          pagination: JSON.parse(response.headers.get('X-Pagination') ?? '{}')
+          pagination: {
+            currentPage: raw.CurrentPage,
+            totalPages: raw.TotalPages,
+            pageSize: raw.PageSize,
+            totalCount: raw.TotalCount
+          }
         };
         return result;
       })

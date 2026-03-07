@@ -124,6 +124,7 @@ app.UseCors(x => x
     .AllowAnyMethod()
     .WithOrigins("http://localhost:4200", "https://localhost:4200")
     .AllowCredentials()
+    .WithExposedHeaders("X-Pagination")
 );
 
 app.UseHttpsRedirection();
@@ -142,6 +143,7 @@ try
     var userManager = services.GetRequiredService<UserManager<AppUser>>();
     await context.Database.MigrateAsync();
     await Seed.SeedUsers(userManager);
+    await Seed.SeedShopData(context, userManager);
 }
 catch (Exception ex)
 {
